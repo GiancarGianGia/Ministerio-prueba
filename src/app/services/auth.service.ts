@@ -2,7 +2,7 @@ import { computed, inject, Injectable, signal } from '@angular/core';
 import { AppUser, AuthResult, DeletedUserRecord, NewUserInput, SecurityQuestion, nextSequentialId, STORAGE_KEYS, UpdateUserInput, UserRole } from './models';
 import { LogService } from './log.service';
 import { StorageService } from './storage.service';
-import { normalizeCedula, validateCedula, validatePassword } from './validators';
+import { normalizeCedula, validateAccountFullName, validateCedula, validatePassword } from './validators';
 
 const DEFAULT_ADMIN: AppUser = {
     id: 'USR-0001',
@@ -49,12 +49,12 @@ export class AuthService {
             const deleted = this.deletedUserRecord(normalizedCedula);
             return {
                 ok: false,
-                message: deleted ? this.deletedUserMessage(deleted) : 'La cédula o la contraseña no son correctas.'
+                message: deleted ? this.deletedUserMessage(deleted) : 'El documento de identidad o la contraseña no son correctos.'
             };
         }
 
         if (user.password.toUpperCase() !== password.toUpperCase()) {
-            return { ok: false, message: 'La cédula o la contraseña no son correctas.' };
+            return { ok: false, message: 'El documento de identidad o la contraseña no son correctos.' };
         }
 
         if (!user.active) {
@@ -75,8 +75,9 @@ export class AuthService {
         const name = fullName.trim();
         const normalizedCedula = normalizeCedula(cedula);
 
-        if (name.length < 3) {
-            return { ok: false, message: 'Escribe el nombre completo del usuario.' };
+        const nameError = validateAccountFullName(name);
+        if (nameError) {
+            return { ok: false, message: nameError };
         }
 
         const cedulaError = validateCedula(cedula);
@@ -90,7 +91,7 @@ export class AuthService {
         }
 
         if (this._users().some((user) => user.cedula === normalizedCedula)) {
-            return { ok: false, message: 'Ya existe un usuario registrado con esa cédula.' };
+            return { ok: false, message: 'Ya existe un usuario registrado con ese documento de identidad.' };
         }
 
         const newUser: AppUser = {
@@ -132,7 +133,7 @@ export class AuthService {
 
         if (!user) {
             const deleted = this.deletedUserRecord(normalizedCedula);
-            return { ok: false, message: deleted ? this.deletedUserMessage(deleted) : 'No se encontró ningún usuario con esa cédula.' };
+            return { ok: false, message: deleted ? this.deletedUserMessage(deleted) : 'No se encontró ningún usuario con ese documento de identidad.' };
         }
 
         if (!user.active) {
@@ -179,7 +180,7 @@ export class AuthService {
 
         if (!user) {
             const deleted = this.deletedUserRecord(normalizedCedula);
-            return { ok: false, message: deleted ? this.deletedUserMessage(deleted) : 'No se encontró ningún usuario con esa cédula.' };
+            return { ok: false, message: deleted ? this.deletedUserMessage(deleted) : 'No se encontró ningún usuario con ese documento de identidad.' };
         }
         if (!user.active) {
             return { ok: false, message: this.deactivatedUserMessage(user) };
@@ -208,7 +209,7 @@ export class AuthService {
         const user = this._users().find((item) => item.cedula === normalizedCedula);
         if (!user) {
             const deleted = this.deletedUserRecord(normalizedCedula);
-            return { ok: false, questions: [], message: deleted ? this.deletedUserMessage(deleted) : 'No se encontró ningún usuario con esa cédula.' };
+            return { ok: false, questions: [], message: deleted ? this.deletedUserMessage(deleted) : 'No se encontró ningún usuario con ese documento de identidad.' };
         }
         if (!user.active) {
             return { ok: false, questions: [], message: this.deactivatedUserMessage(user) };
@@ -227,8 +228,9 @@ export class AuthService {
         const name = input.fullName.trim();
         const normalizedCedula = normalizeCedula(input.cedula);
 
-        if (name.length < 3) {
-            return { ok: false, message: 'Escribe el nombre completo del usuario.' };
+        const nameError = validateAccountFullName(name);
+        if (nameError) {
+            return { ok: false, message: nameError };
         }
 
         const cedulaError = validateCedula(input.cedula);
@@ -242,7 +244,7 @@ export class AuthService {
         }
 
         if (this._users().some((user) => user.cedula === normalizedCedula)) {
-            return { ok: false, message: 'Ya existe un usuario con esa cédula.' };
+            return { ok: false, message: 'Ya existe un usuario con ese documento de identidad.' };
         }
 
         const actor = this.currentUser()?.fullName ?? 'Sistema';
@@ -281,8 +283,9 @@ export class AuthService {
         const name = input.fullName.trim();
         const normalizedCedula = normalizeCedula(input.cedula);
 
-        if (name.length < 3) {
-            return { ok: false, message: 'Escribe el nombre completo del usuario.' };
+        const nameError = validateAccountFullName(name);
+        if (nameError) {
+            return { ok: false, message: nameError };
         }
 
         const cedulaError = validateCedula(input.cedula);
@@ -291,7 +294,7 @@ export class AuthService {
         }
 
         if (normalizedCedula !== user.cedula) {
-            return { ok: false, message: 'La cédula de un usuario no se puede modificar.' };
+            return { ok: false, message: 'El documento de identidad de un usuario no se puede modificar.' };
         }
 
         const isSelf = this._currentUser()?.id === id;
@@ -309,7 +312,7 @@ export class AuthService {
         }
 
         if (this._users().some((item) => item.id !== id && item.cedula === normalizedCedula)) {
-            return { ok: false, message: 'Ya existe otro usuario con esa cédula.' };
+            return { ok: false, message: 'Ya existe otro usuario con ese documento de identidad.' };
         }
 
         if (input.password) {

@@ -31,6 +31,32 @@ export function validatePersonName(value: string, fieldName = 'nombre', options:
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
+const ACCOUNT_NAME_PATTERN = /^[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s]+$/;
+
+/**
+ * Valida el nombre de una cuenta de usuario: solo letras y espacios (sin números ni símbolos).
+ */
+export function validateAccountFullName(value: string): string | null {
+    const name = (value || '').trim();
+    if (!name) {
+        return 'El nombre completo es obligatorio.';
+    }
+    if (name.length < 2) {
+        return 'El nombre completo debe tener al menos 2 caracteres.';
+    }
+    if (name.length > 60) {
+        return 'El nombre completo no puede exceder 60 caracteres.';
+    }
+    if (!ACCOUNT_NAME_PATTERN.test(name)) {
+        return 'El nombre completo solo puede contener letras y espacios (sin números ni símbolos).';
+    }
+    return null;
+}
+
+export function sanitizeAccountFullName(value: string): string {
+    return (value ?? '').replace(/[^a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s]/g, '');
+}
+
 export function validateEmail(value: string): string | null {
     const email = (value || '').trim();
     if (!email) {
@@ -45,7 +71,8 @@ export function validateEmail(value: string): string | null {
     return null;
 }
 
-export function validateAcademicInstitution(value: string): string | null {    const institution = (value || '').trim();
+export function validateAcademicInstitution(value: string): string | null {
+    const institution = (value || '').trim();
     if (!institution) {
         return null;
     }
@@ -223,11 +250,11 @@ export function validateDocument(documentType: string, documentNumber: string): 
         case 'Cédula de identidad':
         case 'Cédula de extranjería': {
             if (number.includes('.')) {
-                return 'La cédula debe llevar el número sin puntos (ej. V-18745632).';
+                return 'El documento de identidad debe llevar el número sin puntos (ej. V-18745632).';
             }
             const expected = type === 'Cédula de identidad' ? 'V' : 'E';
             if (!new RegExp(`^[${expected}${expected.toLowerCase()}]-\\d{5,9}$`).test(clean)) {
-                return `La cédula debe llevar el tipo de documento (${expected}) y entre 5 y 9 dígitos sin puntos (ej. ${expected}-18745632).`;
+                return `El documento de identidad debe llevar el tipo de documento (${expected}) y entre 5 y 9 dígitos sin puntos (ej. ${expected}-18745632).`;
             }
             return null;
         }
@@ -298,7 +325,7 @@ export function validateIdentityDocument(prefix: string, number: string): string
     const selected = (prefix || '').trim().toUpperCase();
 
     if (!selected) {
-        return 'La cédula debe llevar el tipo de documento (V o E).';
+        return 'El documento de identidad debe llevar el tipo de documento (V o E).';
     }
 
     if (selected !== 'V' && selected !== 'E') {
@@ -312,11 +339,11 @@ export function validateIdentityDocument(prefix: string, number: string): string
     }
 
     if ((number || '').includes('.')) {
-        return 'La cédula debe llevar el número sin puntos (ej. V-18745632).';
+        return 'El documento de identidad debe llevar el número sin puntos (ej. V-18745632).';
     }
 
     if (!/^\d{5,9}$/.test(clean)) {
-        return 'La cédula debe llevar entre 5 y 9 dígitos sin puntos (ej. V-18745632).';
+        return 'El documento de identidad debe llevar entre 5 y 9 dígitos sin puntos (ej. V-18745632).';
     }
 
     return null;
@@ -332,21 +359,21 @@ export function validateCedula(value: string): string | null {
     const raw = (value || '').trim();
 
     if (!raw) {
-        return 'La cédula es obligatoria.';
+        return 'El documento de identidad es obligatorio.';
     }
 
     if (raw.includes('.')) {
-        return 'La cédula debe llevar el número sin puntos (ej. V-18745632).';
+        return 'El documento de identidad debe llevar el número sin puntos (ej. V-18745632).';
     }
 
     if (!/^[VEve]-/.test(raw.replace(/\s+/g, ''))) {
-        return 'La cédula debe llevar el tipo de documento (V o E).';
+        return 'El documento de identidad debe llevar el tipo de documento (V o E).';
     }
 
     const clean = raw.replace(/[\s.]/g, '');
 
     if (!/^[VEve]-?\d{5,9}$/.test(clean)) {
-        return 'La cédula debe llevar entre 5 y 9 dígitos sin puntos (ej. V-18745632).';
+        return 'El documento de identidad debe llevar entre 5 y 9 dígitos sin puntos (ej. V-18745632).';
     }
 
     return null;

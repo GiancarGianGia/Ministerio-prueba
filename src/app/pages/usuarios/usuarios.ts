@@ -16,7 +16,7 @@ import { TextareaModule } from 'primeng/textarea';
 import { ToastModule } from 'primeng/toast';
 import { AuthService } from '@/app/services/auth.service';
 import { AppUser, NewUserInput, SECURITY_QUESTIONS, SecurityQuestion, SelectOption, TagSeverity, UpdateUserInput } from '@/app/services/models';
-import { PASSWORD_CONFIRMATION_LABEL, PASSWORD_REQUIREMENTS, composeDocumentNumber, extractDocumentPrefix, missingPasswordRequirements, stripDocumentPrefix, validateIdentityDocument, validatePassword, validatePasswordConfirmation, validatePersonName } from '@/app/services/validators';
+import { PASSWORD_CONFIRMATION_LABEL, PASSWORD_REQUIREMENTS, composeDocumentNumber, extractDocumentPrefix, missingPasswordRequirements, sanitizeAccountFullName, stripDocumentPrefix, validateAccountFullName, validateIdentityDocument, validatePassword, validatePasswordConfirmation } from '@/app/services/validators';
 import { DocumentPrefixSelect } from '@/app/components/document-prefix-select/document-prefix-select';
 
 @Component({
@@ -171,7 +171,14 @@ export class Usuarios {
     }
 
     fullNameError(): string {
-        return this.submitted ? (validatePersonName(this.userForm.fullName, 'nombre completo', { allowMultipleWords: true }) ?? '') : '';
+        return this.submitted ? (validateAccountFullName(this.userForm.fullName) ?? '') : '';
+    }
+
+    onFullNameChange(value: string): void {
+        const cleaned = sanitizeAccountFullName(value);
+        if (cleaned !== value) {
+            this.userForm.fullName = cleaned;
+        }
     }
 
     cedulaError(): string {
@@ -241,7 +248,7 @@ export class Usuarios {
     saveUser(): void {
         this.submitted = true;
 
-        const nameErr = validatePersonName(this.userForm.fullName, 'nombre completo', { allowMultipleWords: true });
+        const nameErr = validateAccountFullName(this.userForm.fullName);
         const cedulaErr = validateIdentityDocument(this.cedulaPrefix, this.userForm.cedula);
         const passErr = this.manageCredentials && (!this.editing || this.userForm.password) ? validatePassword(this.userForm.password) : null;
         const confirmPassErr = this.manageCredentials && (!this.editing || this.userForm.password || this.confirmPassword)

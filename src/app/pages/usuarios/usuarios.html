@@ -51,7 +51,7 @@
                     <tr>
                         <th style="min-width: 18rem">Usuario</th>
                         <th style="min-width: 10rem">Rol</th>
-                        <th style="min-width: 8rem">Estado</th>
+                        <th style="min-width: 8rem">Estatus</th>
                         <th style="min-width: 10rem">Creado</th>
                         <th style="min-width: 10rem">Último acceso</th>
                         <th style="width: 11rem">Acciones</th>
@@ -65,7 +65,7 @@
                                 <span class="person-avatar">{{ initials(user.fullName) }}</span>
                                 <div>
                                     <strong>{{ user.fullName }}</strong>
-                                    <small>Cédula: {{ user.cedula || 'Pendiente de actualizar' }}</small>
+                                    <small>Documento de identidad: {{ user.cedula || 'Pendiente de actualizar' }}</small>
                                 </div>
                                 @if (isCurrentUser(user)) {
                                     <span class="badge-soft ml-2">Tú</span>
@@ -120,18 +120,18 @@
         <p-dialog [(visible)]="userDialog" [style]="{ width: '600px', maxWidth: '95vw' }" styleClass="user-dialog" [header]="editing ? 'Editar usuario' : 'Nuevo usuario'" [modal]="true">
             <div class="form-grid">
                 <div class="form-field form-field-full">
-                    <label for="userFullName">Nombre completo *</label>
-                    <input pInputText id="userFullName" [(ngModel)]="userForm.fullName" placeholder="Ej. Laura Sánchez" />
+                    <label for="userFullName">Nombre completo <span class="required-mark">*</span></label>
+                    <input pInputText id="userFullName" [(ngModel)]="userForm.fullName" (ngModelChange)="onFullNameChange($event)" placeholder="Ej. Laura Sánchez" />
                     @if (fullNameError()) {
                         <small class="field-error">{{ fullNameError() }}</small>
                     }
                 </div>
 
                 <div class="form-field form-field-full">
-                    <label for="userCedula">Nro. de documento *</label>
+                    <label for="userCedula">Nro. de documento <span class="required-mark">*</span></label>
                     @if (editing) {
                         <input pInputText id="userCedula" type="text" [value]="displayCedula" disabled />
-                        <small class="field-hint">La cédula no se puede modificar: proviene de la base de datos cuando el usuario crea su cuenta.</small>
+                        <small class="field-hint">El documento de identidad no se puede modificar: proviene de la base de datos cuando el usuario crea su cuenta.</small>
                     } @else {
                         <div class="doc-input-row">
                             <app-document-prefix-select [(ngModel)]="cedulaPrefix" (ngModelChange)="cedulaTouched = true" />
@@ -148,7 +148,7 @@
 
                 @if (manageCredentials) {
                     <div class="form-field form-field-full">
-                        <label for="userPassword">{{ editing ? 'Nueva contraseña' : 'Contraseña *' }}</label>
+                        <label for="userPassword">{{ editing ? 'Nueva contraseña' : 'Contraseña' }} @if (!editing) {<span class="required-mark">*</span>}</label>
                         <div class="password-field" [class.is-invalid]="passwordHasIssues()">
                             <p-password
                                 inputId="userPassword"
@@ -189,7 +189,7 @@
                 }
 
                 <div class="form-field form-field-full">
-                    <label>Estado de la cuenta</label>
+                    <label>Estatus de la cuenta</label>
                     <div class="checkbox-field">
                         <p-checkbox [(ngModel)]="userForm.active" [binary]="true" inputId="userActive" [disabled]="editingSelf" />
                         <label for="userActive">{{ userForm.active ? 'Activo (puede iniciar sesión)' : 'Inactivo (sin acceso)' }}</label>
@@ -201,7 +201,7 @@
 
                 @if (editDeactivationRequired) {
                     <div class="form-field form-field-full">
-                        <label for="userDeactivationReason">Motivo de la deshabilitación *</label>
+                        <label for="userDeactivationReason">Motivo de la deshabilitación <span class="required-mark">*</span></label>
                         <textarea pTextarea id="userDeactivationReason" rows="3" [(ngModel)]="editDeactivationReason" placeholder="Ingrese el motivo por el cual se deshabilita la cuenta..."></textarea>
                         @if (editDeactivationReasonError()) {
                             <small class="field-error">{{ editDeactivationReasonError() }}</small>
@@ -286,7 +286,7 @@
                 <strong>{{ deactivateTarget?.fullName }}</strong> dejará de poder iniciar sesión hasta que un administrador vuelva a habilitar la cuenta.
             </p>
             <div class="form-field form-field-full mt-3">
-                <label for="deactivateReason">Motivo de la deshabilitación *</label>
+                <label for="deactivateReason">Motivo de la deshabilitación <span class="required-mark">*</span></label>
                 <textarea pTextarea id="deactivateReason" rows="3" [(ngModel)]="deactivateReason" placeholder="Ingrese el motivo por el cual se deshabilita la cuenta..."></textarea>
                 @if (deactivateReasonError()) {
                     <small class="field-error">{{ deactivateReasonError() }}</small>
@@ -304,7 +304,7 @@
                 <strong>{{ deleteTarget?.fullName }}</strong> será eliminado permanentemente del sistema. Para volver a ingresar, un administrador deberá crearle la cuenta nuevamente.
             </p>
             <div class="form-field form-field-full mt-3">
-                <label for="deleteReason">Motivo de la eliminación *</label>
+                <label for="deleteReason">Motivo de la eliminación <span class="required-mark">*</span></label>
                 <textarea pTextarea id="deleteReason" rows="3" [(ngModel)]="deleteReason" placeholder="Ingrese el motivo por el cual se elimina la cuenta..."></textarea>
                 @if (deleteReasonError()) {
                     <small class="field-error">{{ deleteReasonError() }}</small>

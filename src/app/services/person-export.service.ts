@@ -1,12 +1,15 @@
 import { Injectable } from '@angular/core';
 import { strToU8, zipSync } from 'fflate';
-import { familyMemberName, isChildMember, isSpouseMember, Person } from './models';
+import { DOCUMENT_TYPES, familyMemberName, isChildMember, isSpouseMember, Person } from './models';
+import { documentTypeForPrefix, extractDocumentPrefix } from './validators';
 
 @Injectable({ providedIn: 'root' })
 export class PersonExportService {
     exportToCsv(persons: Person[]): void {
         const { headers, rows } = this.buildExportTable(persons);
-        const csv = [headers, ...rows].map((row) => row.map((value) => this.toCsvCell(value)).join(',')).join('\r\n');
+        // 'sep=;' fuerza a Excel a separar por punto y coma sin importar la configuración regional;
+        // Excel consume esa directiva y no la muestra como fila.
+        const csv = ['sep=;', ...[headers, ...rows].map((row) => row.map((value) => this.toCsvCell(value)).join(';'))].join('\r\n');
 
         const blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8;' });
         this.downloadBlob(blob, `trabajadores-${this.currentDateSuffix()}.csv`);
@@ -81,6 +84,14 @@ export class PersonExportService {
 
     private buildExportTable(persons: Person[]): { headers: string[]; rows: (string | number)[][] } {
         const yesNo = (value: boolean | undefined): string => (value === undefined ? '' : value ? 'Sí' : 'No');
+        const documentTypeLabel = (person: Person): string => {
+            const stored = (person.documentType ?? '').trim();
+            if ((DOCUMENT_TYPES as readonly string[]).includes(stored)) {
+                return stored;
+            }
+            const derived = documentTypeForPrefix(extractDocumentPrefix(person.documentNumber ?? ''));
+            return derived || stored;
+        };
         const text = (...parts: (string | number | undefined | null)[]): string =>
             parts.filter((part) => part !== undefined && part !== null && String(part).trim() !== '').join(' ');
         const childrenSummary = (person: Person): string =>
@@ -190,6 +201,7 @@ export class PersonExportService {
             'Número de habitaciones',
             'Número de personas en el hogar',
             '¿Posee servicios básicos?',
+            'Servicios básicos disponibles',
             'Observaciones de vivienda',
             'Registro militar',
             'Número de registro militar',
@@ -211,7 +223,6 @@ export class PersonExportService {
             'Observaciones laborales',
             'Títulos académicos',
             '¿Desea continuar sus estudios?',
-            'Opciones de estudio',
             '¿Desea participar como facilitador?'
         ];
 
@@ -230,7 +241,7 @@ export class PersonExportService {
 
             return [
                 person.id,
-                person.documentType,
+                documentTypeLabel(person),
                 person.documentNumber,
                 person.firstName,
                 person.secondName ?? '',
@@ -301,6 +312,7 @@ export class PersonExportService {
                 housing?.numberOfRooms ?? '',
                 housing?.numberOfPeopleInHouse ?? '',
                 yesNo(housing?.hasBasicServices),
+                (housing?.basicServices ?? []).join('; '),
                 housing?.observations ?? '',
                 additional?.militaryRegistration ?? '',
                 additional?.militaryRegistrationNumber ?? '',
@@ -322,7 +334,6 @@ export class PersonExportService {
                 labor?.observations ?? '',
                 academicTitlesSummary(person),
                 academic?.continueStudies ?? '',
-                academic?.studyOptions ?? '',
                 yesNo(academic?.wantsToFacilitate)
             ];
         });

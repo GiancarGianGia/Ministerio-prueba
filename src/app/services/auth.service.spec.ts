@@ -64,9 +64,48 @@ describe('AuthService', () => {
     });
 
     it('register() debe exigir minúscula, mayúscula, número, más de 8 caracteres y carácter especial', () => {
-        expect(service.register('Diana R.', 'V-18745679', 'CLAVE123@').ok).toBeFalse();
-        expect(service.register('Diana R.', 'V-18745679', 'Clave123').ok).toBeFalse();
-        expect(service.register('Diana R.', 'V-18745679', 'Clave123@').ok).toBeTrue();
+        expect(service.register('Diana Ruiz', 'V-18745679', 'CLAVE123@').ok).toBeFalse();
+        expect(service.register('Diana Ruiz', 'V-18745679', 'Clave123').ok).toBeFalse();
+        expect(service.register('Diana Ruiz', 'V-18745679', 'Clave123@').ok).toBeTrue();
+    });
+
+    it('register() debe rechazar nombres con números', () => {
+        const result = service.register('Laura 123', 'V-18745679', 'Clave123@');
+        expect(result.ok).toBeFalse();
+        expect(result.message).toContain('solo puede contener letras');
+        expect(service.users().length).toBe(1);
+    });
+
+    it('register() debe rechazar nombres con símbolos', () => {
+        for (const name of ["Laura #1", 'Laura-Ortiz', "O'Neil Pérez"]) {
+            const result = service.register(name, 'V-18745679', 'Clave123@');
+            expect(result.ok).toBeFalse();
+            expect(result.message).toContain('solo puede contener letras');
+        }
+        expect(service.users().length).toBe(1);
+    });
+
+    it('createUser() debe rechazar nombres con números o símbolos', () => {
+        service.login('V-00000000', 'admin123');
+        const withNumber = service.createUser({
+            fullName: 'Admin 2',
+            cedula: 'V-18745679',
+            password: 'Clave123@',
+            role: 'Administrador',
+            active: true
+        });
+        expect(withNumber.ok).toBeFalse();
+        expect(withNumber.message).toContain('solo puede contener letras');
+
+        const withSymbol = service.createUser({
+            fullName: 'Admin @',
+            cedula: 'V-18745679',
+            password: 'Clave123@',
+            role: 'Administrador',
+            active: true
+        });
+        expect(withSymbol.ok).toBeFalse();
+        expect(service.users().some((user) => user.cedula === 'V-18745679')).toBeFalse();
     });
 
     it('register() debe guardar las preguntas de seguridad con la respuesta en mayúsculas', () => {
@@ -243,7 +282,7 @@ describe('AuthService', () => {
             const result = service.updateUser(otherId, { ...baseInput('V-87654321'), password: undefined });
 
             expect(result.ok).toBeFalse();
-            expect(result.message).toContain('cédula');
+            expect(result.message).toContain('documento de identidad');
             expect(service.users().find((user) => user.id === otherId)?.cedula).toBe('V-12345678');
         });
 

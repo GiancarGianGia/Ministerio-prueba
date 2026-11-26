@@ -138,7 +138,14 @@ export class PersonService {
                 ...family,
                 ...(person.vacationData ? { vacationData: person.vacationData } : {}),
                 ...(person.medicalData ? { medicalData: this.normalizeMedicalData(person.medicalData) } : {}),
-                ...(person.housingData ? { housingData: person.housingData } : {}),
+                ...(person.housingData
+                    ? {
+                          housingData: {
+                              ...person.housingData,
+                              ...(person.housingData.unitType === 'Apt' ? { unitType: 'Apto.' } : {})
+                          }
+                      }
+                    : {}),
                 ...(person.additionalData ? { additionalData: this.normalizeAdditionalData(person.additionalData) } : {}),
                 ...(laborData ? { laborData } : {}),
                 ...(person.academicData ? { academicData: this.normalizeAcademicData(person.academicData) } : {})
@@ -273,14 +280,6 @@ export class PersonService {
         return mapping[level] ?? level;
     }
 
-    private normalizeStudyOption(value?: string): string | undefined {
-        if (!value) {
-            return value;
-        }
-        const mapping: Record<string, string> = { Bachillerato: 'Secundaria', Licenciatura: 'Universitario', 'Maestría': 'Postgrado', Doctorado: 'Postgrado' };
-        return mapping[value] ?? value;
-    }
-
     private normalizeAcademicData(academic: AcademicData): AcademicData {
         const legacy = { ...academic } as AcademicData & {
             academicLevel?: string;
@@ -301,6 +300,7 @@ export class PersonService {
         delete legacy.graduated;
         delete legacy.university;
         delete legacy.completionYear;
+        delete (legacy as unknown as Record<string, unknown>)['studyOptions'];
 
         const titles = Array.isArray(legacy.titles)
             ? legacy.titles.map((title) => ({
@@ -313,7 +313,6 @@ export class PersonService {
             titles.push(legacyTitle);
         }
 
-        legacy.studyOptions = this.normalizeStudyOption(legacy.studyOptions);
         return { ...legacy, titles };
     }
 

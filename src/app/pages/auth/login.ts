@@ -120,7 +120,7 @@ import { DocumentPrefixSelect } from '@/app/components/document-prefix-select/do
                         Selecciona el tipo de documento e ingresa tu nro. de documento para verificar tu identidad.
                     </p>
                     <div>
-                        <label for="forgotCedula">Nro. de documento *</label>
+                        <label for="forgotCedula">Nro. de documento <span class="required-mark">*</span></label>
                         <div class="doc-input-row">
                             <app-document-prefix-select [(ngModel)]="forgotCedulaPrefix" (ngModelChange)="forgotCedulaTouched = true" />
                             <input
@@ -176,7 +176,7 @@ import { DocumentPrefixSelect } from '@/app/components/document-prefix-select/do
                         Escribe tu nueva contraseña.
                     </p>
                     <div>
-                        <label for="forgotNewPassword">Nueva contraseña *</label>
+                        <label for="forgotNewPassword">Nueva contraseña <span class="required-mark">*</span></label>
                         <div class="password-field" [class.is-invalid]="forgotPasswordHasIssues()">
                             <p-password
                                 inputId="forgotNewPassword"
@@ -196,7 +196,7 @@ import { DocumentPrefixSelect } from '@/app/components/document-prefix-select/do
                         </div>
                     </div>
                     <div>
-                        <label for="forgotConfirmPassword">Confirmar contraseña *</label>
+                        <label for="forgotConfirmPassword">Confirmar contraseña <span class="required-mark">*</span></label>
                         <p-password
                             inputId="forgotConfirmPassword"
                             [ngModel]="forgotConfirmPassword"

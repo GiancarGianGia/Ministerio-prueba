@@ -186,6 +186,7 @@ export interface HousingData {
     numberOfRooms?: number;
     numberOfPeopleInHouse?: number;
     hasBasicServices: boolean;
+    basicServices?: string[];
     observations?: string;
 }
 
@@ -224,7 +225,6 @@ export interface AcademicTitle {
 export interface AcademicData {
     titles: AcademicTitle[];
     continueStudies?: string;
-    studyOptions?: string;
     wantsToFacilitate?: boolean;
 }
 
@@ -543,10 +543,10 @@ export type AddressThoroughfareType = (typeof ADDRESS_THOROUGHFARE_TYPES)[number
 export const ADDRESS_BUILDING_TYPES = ['Casa', 'Edificio', 'Quinta'] as const;
 export type AddressBuildingType = (typeof ADDRESS_BUILDING_TYPES)[number];
 
-export const ADDRESS_UNIT_TYPES = ['Apt', 'Local', 'Oficina'] as const;
+export const ADDRESS_UNIT_TYPES = ['Apto.', 'Local', 'Oficina'] as const;
 export type AddressUnitType = (typeof ADDRESS_UNIT_TYPES)[number];
 
-export const ADDRESS_ZONE_TYPES = ['Barrio', 'Caserío', 'Conjunto residencial', 'Sector', 'Urbanización', 'Zona'] as const;
+export const ADDRESS_ZONE_TYPES = ['Barrio', 'Caserío', 'Conjunto residencial', 'Sector', 'Urbanización'] as const;
 export type AddressZoneType = (typeof ADDRESS_ZONE_TYPES)[number];
 
 export const LATERALITY_OPTIONS = ['Diestro', 'Zurdo', 'Ambidiestro'] as const;

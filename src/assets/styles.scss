@@ -672,6 +672,44 @@ select {
     grid-column: 1 / -1;
 }
 
+.form-row {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem 1.25rem;
+}
+
+.emergency-contacts-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem;
+}
+
+.emergency-contact-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+}
+
+.basic-services-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.45rem 1.25rem;
+}
+
+.basic-service-row {
+    display: flex;
+    align-items: center;
+    gap: 1.1rem;
+}
+
+.basic-service-name {
+    min-width: 6.5rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #475569;
+}
+
 .form-field > label {
     font-size: 0.78rem;
     font-weight: 800;
@@ -689,8 +727,19 @@ select {
 
 .housing-location-grid {
     display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem 1.25rem;
+}
+
+.housing-features-grid {
+    display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 1rem 1.25rem;
+}
+
+.housing-feature-check {
+    justify-content: flex-end;
+    padding-bottom: 0.55rem;
 }
 
 .address-type-grid {
@@ -733,6 +782,7 @@ select {
 
 @media (max-width: 900px) {
     .housing-location-grid,
+    .housing-features-grid,
     .address-type-grid {
         grid-template-columns: 1fr;
     }
@@ -742,6 +792,17 @@ select {
     color: #dc2626;
     font-size: 0.7rem;
     font-weight: 600;
+}
+
+.required-mark {
+    color: #dc2626;
+    font-weight: 800;
+}
+
+.required-hint {
+    margin: 0.75rem 0 0;
+    font-size: 0.78rem;
+    color: #64748b;
 }
 
 .doc-input-row {
@@ -1873,6 +1934,18 @@ select {
         grid-template-columns: 1fr;
     }
 
+    .form-row {
+        grid-template-columns: 1fr;
+    }
+
+    .emergency-contacts-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .basic-services-grid {
+        grid-template-columns: 1fr;
+    }
+
     .layout-main-container {
         padding-bottom: 7.5rem;
     }
@@ -1962,11 +2035,19 @@ select {
         textarea,
         .p-inputtext,
         .p-select,
+        .p-select-label,
         .p-inputnumber,
         .p-checkbox {
-            opacity: 0.75;
+            background-color: var(--p-form-field-disabled-background, #e2e8f0);
+            opacity: 1;
             pointer-events: none;
             cursor: default;
+        }
+
+        .p-select-clear-icon,
+        .p-select-dropdown,
+        .p-datepicker-dropdown {
+            display: none;
         }
 
         .p-button {
@@ -1998,6 +2079,11 @@ select {
         }
 
         .form-grid {
+            grid-template-columns: 1fr !important;
+            gap: 0.75rem;
+        }
+
+        .form-row {
             grid-template-columns: 1fr !important;
             gap: 0.75rem;
         }

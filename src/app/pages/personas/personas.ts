@@ -309,7 +309,8 @@ export class Personas {
 
     readonly jacketSizeOptions = JACKET_SIZES.map((value) => ({ label: value, value }));
 
-    // Academic data options
+    readonly basicServiceOptions = ['Agua', 'Electricidad', 'Gas'];
+
     readonly academicLevelOptions = [
         { label: 'Primaria', value: 'Primaria' },
         { label: 'Secundaria', value: 'Secundaria' },
@@ -317,20 +318,15 @@ export class Personas {
         { label: 'Universitario', value: 'Universitario' },
         { label: 'Postgrado', value: 'Postgrado' }
     ];
+
     readonly yesNoOptions: SelectOption<boolean>[] = [
         { label: 'Sí', value: true },
         { label: 'No', value: false }
     ];
+
     readonly continueStudyOptions = [
         { label: 'Sí', value: 'Sí' },
         { label: 'No', value: 'No' }
-    ];
-    readonly studyOptionList = [
-        { label: 'Primaria', value: 'Primaria' },
-        { label: 'Secundaria', value: 'Secundaria' },
-        { label: 'Técnico Superior', value: 'Técnico Superior' },
-        { label: 'Universitario', value: 'Universitario' },
-        { label: 'Postgrado', value: 'Postgrado' }
     ];
 
     readonly housingTypeOptions = HOUSING_TYPES.map((value) => ({ label: value, value }));
@@ -351,17 +347,18 @@ export class Personas {
 
     readonly homePhoneCodeOptions = HOME_PHONE_CODES.map((value) => ({ label: value, value }));
 
-    private static readonly TAB_ORDER = ['0', '7', '8', '2', '3', '4', '5', '6'] as const;
+    private static readonly TAB_ORDER = ['0', '4', '3', '9', '5', '7', '8', '6', '2'] as const;
 
     private static readonly TAB_LABELS: Record<string, string> = {
         '0': 'Datos Básicos',
+        '3': 'Datos médicos',
+        '9': 'Datos de emergencia',
+        '4': 'Datos habitacionales',
         '7': 'Datos laborales',
         '8': 'Grupo Familiar',
-        '2': 'Vacaciones',
-        '3': 'Datos médicos',
-        '4': 'Datos habitacionales',
+        '6': 'Datos académicos',
         '5': 'Datos adicionales',
-        '6': 'Datos académicos'
+        '2': 'Vacaciones'
     };
 
     activeEditTab = '0';
@@ -466,7 +463,6 @@ export class Personas {
             laborData: person.laborData ? { ...person.laborData } : this.emptyLaborData(),
             academicData: {
                 continueStudies: '',
-                studyOptions: '',
                 wantsToFacilitate: false,
                 ...person.academicData,
                 titles: (person.academicData?.titles ?? []).map((title) => ({ ...title, completionYear: String(title.completionYear ?? '') }))
@@ -637,7 +633,10 @@ export class Personas {
                 return JSON.stringify({
                     chronicPathologies: medical?.chronicPathologies ?? [],
                     allergies: medical?.allergies ?? '',
-                    observations: medical?.observations ?? '',
+                    observations: medical?.observations ?? ''
+                });
+            case '9':
+                return JSON.stringify({
                     emergencyContactName: medical?.emergencyContactName ?? '',
                     emergencyContactRelationship: medical?.emergencyContactRelationship ?? '',
                     secondaryEmergencyContactName: medical?.secondaryEmergencyContactName ?? '',
@@ -718,7 +717,7 @@ export class Personas {
                 );
             case '8':
                 return !!this.validateFamilyMembers();
-            case '3':
+            case '9':
                 return !!this.validateEmergencyContact(1) || !!this.validateEmergencyContact(2);
             case '4':
                 return (
@@ -810,7 +809,6 @@ export class Personas {
             academicData: {
                 titles: [],
                 continueStudies: '',
-                studyOptions: '',
                 wantsToFacilitate: false
             }
         };
@@ -1175,6 +1173,14 @@ export class Personas {
         this.person.academicData?.titles.push({ academicLevel: '', specialty: '', graduated: undefined, university: '', completionYear: '' });
     }
 
+    academicTitlesLine(): string {
+        const titles = this.person.academicData?.titles ?? [];
+        return titles
+            .map((title) => [title.academicLevel, title.specialty ? `(${title.specialty})` : ''].filter(Boolean).join(' '))
+            .filter(Boolean)
+            .join(', ');
+    }
+
     removeAcademicTitle(index: number): void {
         this.person.academicData?.titles.splice(index, 1);
     }
@@ -1192,7 +1198,9 @@ export class Personas {
         if (!title) {
             return '';
         }
-        return this.submitted || this.touchedFields.has(`completionYear:${index}`) ? (validateAcademicCompletionYear(title.completionYear ?? '') ?? '') : '';
+        return this.submitted || this.touchedFields.has(`completionYear:${index}`)
+            ? (validateAcademicCompletionYear(title.completionYear ?? '') ?? '')
+            : '';
     }
 
     academicTitleError(index: number): string {
@@ -1255,6 +1263,23 @@ export class Personas {
         this.notifyValidationError('maritalStatus', this.person.familyData?.maritalStatus ? null : 'Selecciona el estado civil.', 'Estado civil requerido');
     }
 
+    onContinueStudiesChange(value: string | undefined): void {
+        if (!this.person.academicData) {
+            return;
+        }
+        this.person.academicData.continueStudies = value;
+    }
+
+    onCompletionYearChange(index: number): void {
+        const title = this.person.academicData?.titles[index];
+        this.touchedFields.add(`completionYear:${index}`);
+        this.notifyValidationError(
+            `completionYear:${index}`,
+            validateAcademicCompletionYear(title?.completionYear ?? ''),
+            'Año de culminación inválido'
+        );
+    }
+
     onPersonalPhoneChange(): void {
         this.touchedFields.add('personalPhone');
     }
@@ -1267,6 +1292,107 @@ export class Personas {
             !this.homePhoneCode && !digits ? null : this.homePhoneCode && /^\d{7}$/.test(digits) ? null : 'Escribe un teléfono de habitación válido.',
             'Teléfono de habitación inválido'
         );
+    }
+
+    onPersonalPhoneBlur(): void {
+        const result = this.splitPhoneOnBlur(this.personalPhoneCode, this.personalPhoneNumber, this.personalPhoneCodeOptions);
+        this.personalPhoneCode = result.code;
+        this.personalPhoneNumber = result.number;
+        this.onPersonalPhoneChange();
+    }
+
+    onHomePhoneBlur(): void {
+        const result = this.splitPhoneOnBlur(this.homePhoneCode, this.homePhoneNumber, this.homePhoneCodeOptions);
+        this.homePhoneCode = result.code;
+        this.homePhoneNumber = result.number;
+        this.onHomePhoneChange();
+    }
+
+    onOfficePhoneBlur(): void {
+        const labor = this.person.laborData;
+        if (!labor) {
+            return;
+        }
+        const result = this.splitPhoneOnBlur(labor.officePhoneCode ?? '', labor.officePhone ?? '', this.officePhoneCodeOptions);
+        labor.officePhoneCode = result.code;
+        labor.officePhone = result.number;
+    }
+
+    onEmergencyPhoneBlur(index: 1 | 2): void {
+        const code = index === 1 ? this.emergencyPhoneCode : this.secondaryEmergencyPhoneCode;
+        const number = index === 1 ? this.emergencyPhoneNumber : this.secondaryEmergencyPhoneNumber;
+        const result = this.splitPhoneOnBlur(code, number, this.personalPhoneCodeOptions);
+        if (index === 1) {
+            this.emergencyPhoneCode = result.code;
+            this.emergencyPhoneNumber = result.number;
+        } else {
+            this.secondaryEmergencyPhoneCode = result.code;
+            this.secondaryEmergencyPhoneNumber = result.number;
+        }
+    }
+
+    onEmergencyContactNameChange(index: 1 | 2, value: string): void {
+        const medical = this.person.medicalData;
+        if (!medical) {
+            return;
+        }
+        const cleaned = (value ?? '').replace(/[^a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s'-]/g, '');
+        if (index === 1) {
+            medical.emergencyContactName = cleaned;
+        } else {
+            medical.secondaryEmergencyContactName = cleaned;
+        }
+    }
+
+    onFamilyMemberPhoneBlur(index: number, kind: 'personal' | 'home'): void {
+        const member = this.person.familyMembers?.[index];
+        if (!member) {
+            return;
+        }
+        const options = kind === 'personal' ? this.personalPhoneCodeOptions : this.homePhoneCodeOptions;
+        const code = (kind === 'personal' ? member.personalPhoneCode : member.homePhoneCode) ?? '';
+        const number = (kind === 'personal' ? member.personalPhone : member.homePhone) ?? '';
+        const result = this.splitPhoneOnBlur(code, number, options);
+        if (kind === 'personal') {
+            member.personalPhoneCode = result.code;
+            member.personalPhone = result.number;
+        } else {
+            member.homePhoneCode = result.code;
+            member.homePhone = result.number;
+        }
+    }
+
+    /** Al salir del campo, separa el código de área de un número pegado completo y lo selecciona si está vacío. */
+    private splitPhoneOnBlur(code: string, number: string, options: readonly SelectOption[]): { code: string; number: string } {
+        const digits = (number || '').replace(/\D/g, '');
+        if (digits.length < 10) {
+            return { code, number: digits };
+        }
+        const split = splitPhoneNumber(digits);
+        if (!split.code || !/^\d{7}$/.test(split.number) || !options.some((option) => option.value === split.code)) {
+            return { code, number: digits };
+        }
+        if (code && code !== split.code) {
+            return { code, number: digits };
+        }
+        return { code: code || split.code, number: split.number };
+    }
+
+    hasBasicService(service: string): boolean {
+        return (this.person.housingData?.basicServices ?? []).includes(service);
+    }
+
+    setBasicService(service: string, has: boolean): void {
+        if (!this.person.housingData) {
+            return;
+        }
+        const services = new Set(this.person.housingData.basicServices ?? []);
+        if (has) {
+            services.add(service);
+        } else {
+            services.delete(service);
+        }
+        this.person.housingData.basicServices = [...services];
     }
 
     private withLegacyOption(values: readonly string[], legacy?: string): SelectOption[] {
@@ -1311,6 +1437,10 @@ export class Personas {
         }
         if (!name) {
             return `Escribe el nombre del ${label}.`;
+        }
+        const nameError = validatePersonName(name, `nombre del ${label}`, { allowMultipleWords: true });
+        if (nameError) {
+            return nameError;
         }
         if (!relationship) {
             return `Selecciona el parentesco del ${label}.`;
@@ -1419,26 +1549,6 @@ export class Personas {
             return 'Escribe el número local de 7 dígitos (sin el código de área).';
         }
         return '';
-    }
-
-    onContinueStudiesChange(value: string | undefined): void {
-        if (!this.person.academicData) {
-            return;
-        }
-        this.person.academicData.continueStudies = value;
-        if (value !== 'Sí') {
-            this.person.academicData.studyOptions = '';
-        }
-    }
-
-    onCompletionYearChange(index: number): void {
-        const title = this.person.academicData?.titles[index];
-        this.touchedFields.add(`completionYear:${index}`);
-        this.notifyValidationError(
-            `completionYear:${index}`,
-            validateAcademicCompletionYear(title?.completionYear ?? ''),
-            'Año de culminación inválido'
-        );
     }
 
     private validateNameOnChange(field: 'firstName' | 'secondName' | 'lastName' | 'secondLastName', value: string, label: string): void {
@@ -1785,23 +1895,13 @@ export class Personas {
             const universityErr = validateAcademicInstitution(title.university ?? '');
             if (universityErr) {
                 this.activeEditTab = '6';
-                this.messageService.add({
-                    severity: 'error',
-                    summary: 'Universidad inválida',
-                    detail: universityErr,
-                    life: 4000
-                });
+                this.messageService.add({ severity: 'error', summary: 'Universidad inválida', detail: universityErr, life: 4000 });
                 return;
             }
             const completionYearErr = validateAcademicCompletionYear(title.completionYear ?? '');
             if (completionYearErr) {
                 this.activeEditTab = '6';
-                this.messageService.add({
-                    severity: 'error',
-                    summary: 'Año de culminación inválido',
-                    detail: completionYearErr,
-                    life: 4000
-                });
+                this.messageService.add({ severity: 'error', summary: 'Año de culminación inválido', detail: completionYearErr, life: 4000 });
                 return;
             }
         }
@@ -1809,7 +1909,7 @@ export class Personas {
         for (const index of [1, 2] as const) {
             const emergencyError = this.validateEmergencyContact(index);
             if (emergencyError) {
-                this.activeEditTab = '3';
+                this.activeEditTab = '9';
                 this.messageService.add({ severity: 'error', summary: 'Contacto de emergencia incompleto', detail: emergencyError, life: 4000 });
                 return;
             }
@@ -2050,7 +2150,7 @@ export class Personas {
                     <div class="data-item"><span class="label">Teléfono personal</span><span class="value">${esc(phone)}</span></div>
                     <div class="data-item"><span class="label">Teléfono de habitación</span><span class="value">${esc(homePhone)}</span></div>
                     <div class="data-item"><span class="label">Correo electrónico</span><span class="value">${esc(p.email) || '—'}</span></div>
-                    <div class="data-item"><span class="label">RIF</span><span class="value">${esc(p.rif) || '—'}</span></div>
+                    <div class="data-item"><span class="label">Registro de Información Fiscal (RIF)</span><span class="value">${esc(p.rif) || '—'}</span></div>
                     <div class="data-item"><span class="label">Estado</span><span class="value">${esc(p.department) || '—'}</span></div>
                     <div class="data-item"><span class="label">Ciudad</span><span class="value">${esc(p.city) || '—'}</span></div>
                 </div>
@@ -2117,7 +2217,7 @@ export class Personas {
                 <div class="section-title">6. Datos Académicos</div>
                 <div class="data-grid">
                     <div class="data-item data-full"><span class="label">Títulos obtenidos</span><ul>${titlesHtml}</ul></div>
-                    <div class="data-item"><span class="label">¿Desea continuar estudios?</span><span class="value">${esc(academic?.continueStudies) || '—'}${academic?.continueStudies === 'Sí' && academic?.studyOptions ? ` (${esc(academic.studyOptions)})` : ''}</span></div>
+                    <div class="data-item"><span class="label">¿Desea continuar estudios?</span><span class="value">${esc(academic?.continueStudies) || '—'}</span></div>
                     <div class="data-item"><span class="label">¿Desea facilitar conocimientos?</span><span class="value">${academic?.wantsToFacilitate ? 'Sí' : 'No'}</span></div>
                 </div>
             </div>

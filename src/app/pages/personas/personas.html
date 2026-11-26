@@ -49,7 +49,7 @@
                         <div class="table-filters">
                             <p-iconfield>
                                 <p-inputicon styleClass="pi pi-search" />
-                                <input pInputText type="text" [ngModel]="searchTerm()" (ngModelChange)="searchTerm.set($event)" placeholder="Buscar por nombre o cédula..." />
+                                <input pInputText type="text" [ngModel]="searchTerm()" (ngModelChange)="searchTerm.set($event)" placeholder="Buscar por nombre o documento de identidad..." />
                             </p-iconfield>
                             <p-select
                                 [options]="typeOptions"
@@ -66,7 +66,7 @@
                                 [options]="statusOptions"
                                 optionLabel="label"
                                 optionValue="value"
-                                placeholder="Estado"
+                                placeholder="Estatus"
                                 [showClear]="true"
                                 [ngModel]="filterStatus()"
                                 (ngModelChange)="filterStatus.set($event)"
@@ -80,7 +80,7 @@
                 <ng-template #header>
                     <tr>
                         <th pSortableColumn="firstName" style="min-width: 16rem">
-                            Nombre y apellido
+                            Nombre(s) y Apellido(s)
                             <p-sortIcon field="firstName" />
                         </th>
                         <th style="min-width: 12rem">Documento de identidad</th>
@@ -90,7 +90,7 @@
                             <p-sortIcon field="type" />
                         </th>
                         <th pSortableColumn="status" style="min-width: 8rem">
-                            Estado
+                            Estatus
                             <p-sortIcon field="status" />
                         </th>
                         <th pSortableColumn="updatedAt" style="min-width: 11rem">
@@ -154,16 +154,20 @@
             (onHide)="onDialogHide()"
         >
             <fieldset [disabled]="viewMode" style="border: none; padding: 0; margin: 0">
+            @if (!viewMode) {
+                <p class="required-hint">Todos los campos marcados con <span class="required-mark">*</span> son obligatorios.</p>
+            }
             <p-tabs [(value)]="activeEditTab" [scrollable]="true">
                 <p-tablist>
                     <p-tab value="0" [class.tab-attention]="tabHasIssues('0')">Datos Básicos</p-tab>
+                    <p-tab value="4" [class.tab-attention]="tabHasIssues('4')">Datos habitacionales</p-tab>
+                    <p-tab value="3" [class.tab-attention]="tabHasIssues('3')">Datos médicos</p-tab>
+                    <p-tab value="9" [class.tab-attention]="tabHasIssues('9')">Datos de emergencia</p-tab>
+                    <p-tab value="5" [class.tab-attention]="tabHasIssues('5')">Datos adicionales</p-tab>
                     <p-tab value="7" [class.tab-attention]="tabHasIssues('7')">Datos laborales</p-tab>
                     <p-tab value="8" [class.tab-attention]="tabHasIssues('8')">Grupo Familiar</p-tab>
-                    <p-tab value="2" [class.tab-attention]="tabHasIssues('2')">Vacaciones</p-tab>
-                    <p-tab value="3" [class.tab-attention]="tabHasIssues('3')">Datos médicos</p-tab>
-                    <p-tab value="4" [class.tab-attention]="tabHasIssues('4')">Datos habitacionales</p-tab>
-                    <p-tab value="5" [class.tab-attention]="tabHasIssues('5')">Datos adicionales</p-tab>
                     <p-tab value="6" [class.tab-attention]="tabHasIssues('6')">Datos académicos</p-tab>
+                    <p-tab value="2" [class.tab-attention]="tabHasIssues('2')">Vacaciones</p-tab>
                 </p-tablist>
 
                 <p-tabpanels>
@@ -172,7 +176,7 @@
                         @if (person.familyData) {
                             <div class="form-grid" style="margin-top: 1rem">
                                 <div class="form-field">
-                                    <label for="editDocumentType">Tipo de documento *</label>
+                                    <label for="editDocumentType">Tipo de documento <span class="required-mark">*</span></label>
                                     <p-select
                                         id="editDocumentType"
                                         [options]="workerDocumentTypeOptions"
@@ -191,7 +195,7 @@
                                     }
                                 </div>
                                 <div class="form-field">
-                                    <label for="editDocumentNumber">Nro. de documento *</label>
+                                    <label for="editDocumentNumber">Nro. de documento <span class="required-mark">*</span></label>
                                     <input pInputText id="editDocumentNumber" [(ngModel)]="person.documentNumber" (ngModelChange)="onDocumentNumberChange()" placeholder="Ingrese..." [disabled]="true" />
                                     @if (documentError()) {
                                         <small class="field-error">{{ documentError() }}</small>
@@ -199,7 +203,7 @@
                                 </div>
 
                                 <div class="form-field">
-                                    <label for="editFirstName">Primer nombre *</label>
+                                    <label for="editFirstName">Primer nombre <span class="required-mark">*</span></label>
                                     <input pInputText id="editFirstName" [(ngModel)]="person.firstName" (ngModelChange)="onFirstNameChange()" placeholder="Ingrese..." [disabled]="true" />
                                     @if (firstNameError()) {
                                         <small class="field-error">{{ firstNameError() }}</small>
@@ -213,7 +217,7 @@
                                     }
                                 </div>
                                 <div class="form-field">
-                                    <label for="editLastName">Primer apellido *</label>
+                                    <label for="editLastName">Primer apellido <span class="required-mark">*</span></label>
                                     <input pInputText id="editLastName" [(ngModel)]="person.lastName" (ngModelChange)="onLastNameChange()" placeholder="Ingrese..." [disabled]="true" />
                                     @if (lastNameError()) {
                                         <small class="field-error">{{ lastNameError() }}</small>
@@ -256,7 +260,7 @@
                                     <p-select id="editGender" [options]="genderOptions" optionLabel="label" optionValue="value" [(ngModel)]="person.gender" appendTo="body" scrollHeight="350px" styleClass="w-full" [disabled]="true" />
                                 </div>
                                 <div class="form-field">
-                                    <label for="editMaritalStatus">Estado civil *</label>
+                                    <label for="editMaritalStatus">Estado civil <span class="required-mark">*</span></label>
                                     <p-select
                                         id="editMaritalStatus"
                                         [options]="maritalStatusOptions"
@@ -274,58 +278,60 @@
                                     }
                                 </div>
 
-                                <div class="form-field form-field-full">
-                                    <label for="editPersonalPhone">Teléfono personal *</label>
-                                    <div class="phone-input-row">
-                                        <p-select
-                                            inputId="editPersonalPhoneCode"
-                                            [options]="personalPhoneCodeOptions"
-                                            optionLabel="label"
-                                            optionValue="value"
-                                            placeholder="Seleccione..."
-                                            [(ngModel)]="personalPhoneCode"
-                                            (ngModelChange)="onPersonalPhoneChange()"
-                                            appendTo="body"
-                                            scrollHeight="300px"
-                                            styleClass="w-full phone-code-select"
-                                        />
-                                        <input pInputText id="editPersonalPhone" inputmode="numeric" [(ngModel)]="personalPhoneNumber" (ngModelChange)="onPersonalPhoneChange()" placeholder="Ingrese..." />
+                                <div class="form-row">
+                                    <div class="form-field">
+                                        <label for="editPersonalPhone">Teléfono personal <span class="required-mark">*</span></label>
+                                        <div class="phone-input-row">
+                                            <p-select
+                                                inputId="editPersonalPhoneCode"
+                                                [options]="personalPhoneCodeOptions"
+                                                optionLabel="label"
+                                                optionValue="value"
+                                                placeholder="Seleccione..."
+                                                [(ngModel)]="personalPhoneCode"
+                                                (ngModelChange)="onPersonalPhoneChange()"
+                                                appendTo="body"
+                                                scrollHeight="300px"
+                                                styleClass="w-full phone-code-select"
+                                            />
+                                            <input pInputText id="editPersonalPhone" inputmode="numeric" [(ngModel)]="personalPhoneNumber" (ngModelChange)="onPersonalPhoneChange()" (blur)="onPersonalPhoneBlur()" placeholder="Ingrese..." />
+                                        </div>
+                                        @if (personalPhoneError()) {
+                                            <small class="field-error">{{ personalPhoneError() }}</small>
+                                        }
                                     </div>
-                                    @if (personalPhoneError()) {
-                                        <small class="field-error">{{ personalPhoneError() }}</small>
-                                    }
-                                </div>
-                                <div class="form-field form-field-full">
-                                    <label for="editHomePhone">Teléfono de habitación</label>
-                                    <div class="phone-input-row">
-                                        <p-select
-                                            inputId="editHomePhoneCode"
-                                            [options]="homePhoneCodeOptions"
-                                            optionLabel="label"
-                                            optionValue="value"
-                                            placeholder="Seleccione..."
-                                            [(ngModel)]="homePhoneCode"
-                                            (ngModelChange)="onHomePhoneChange()"
-                                            appendTo="body"
-                                            scrollHeight="300px"
-                                            styleClass="w-full phone-code-select"
-                                        />
-                                        <input pInputText id="editHomePhone" inputmode="numeric" [(ngModel)]="homePhoneNumber" (ngModelChange)="onHomePhoneChange()" placeholder="Ingrese..." />
+                                    <div class="form-field">
+                                        <label for="editHomePhone">Teléfono de habitación</label>
+                                        <div class="phone-input-row">
+                                            <p-select
+                                                inputId="editHomePhoneCode"
+                                                [options]="homePhoneCodeOptions"
+                                                optionLabel="label"
+                                                optionValue="value"
+                                                placeholder="Seleccione..."
+                                                [(ngModel)]="homePhoneCode"
+                                                (ngModelChange)="onHomePhoneChange()"
+                                                appendTo="body"
+                                                scrollHeight="300px"
+                                                styleClass="w-full phone-code-select"
+                                            />
+                                            <input pInputText id="editHomePhone" inputmode="numeric" [(ngModel)]="homePhoneNumber" (ngModelChange)="onHomePhoneChange()" (blur)="onHomePhoneBlur()" placeholder="Ingrese..." />
+                                        </div>
+                                        @if (homePhoneError()) {
+                                            <small class="field-error">{{ homePhoneError() }}</small>
+                                        }
                                     </div>
-                                    @if (homePhoneError()) {
-                                        <small class="field-error">{{ homePhoneError() }}</small>
-                                    }
                                 </div>
 
                                 <div class="form-field">
-                                    <label for="editEmail">Correo electrónico personal *</label>
+                                    <label for="editEmail">Correo electrónico personal <span class="required-mark">*</span></label>
                                     <input pInputText id="editEmail" type="email" [(ngModel)]="person.email" (ngModelChange)="onEmailChange()" placeholder="Ingrese..." />
                                     @if (emailError()) {
                                         <small class="field-error">{{ emailError() }}</small>
                                     }
                                 </div>
                                 <div class="form-field">
-                                    <label for="editRif">N° de rif</label>
+                                    <label for="editRif">Registro de Información Fiscal (RIF)</label>
                                     <input pInputText id="editRif" [(ngModel)]="person.rif" (ngModelChange)="onRifChange()" placeholder="Ingrese..." />
                                     @if (rifError()) {
                                         <small class="field-error">{{ rifError() }}</small>
@@ -350,7 +356,7 @@
                                     />
                                 </div>
                                 <div class="form-field">
-                                    <label for="laborState">Estado *</label>
+                                    <label for="laborState">Estado <span class="required-mark">*</span></label>
                                     <p-select
                                         id="laborState"
                                         [options]="departmentOptions"
@@ -366,33 +372,35 @@
                                         <small class="field-error">Selecciona el estado de adscripción.</small>
                                     }
                                 </div>
-                                <div class="form-field">
-                                    <label for="laborLocation">Ubicación física *</label>
-                                    <input pInputText id="laborLocation" [(ngModel)]="person.laborData.physicalLocation" placeholder="Ingrese..." />
-                                    @if (submitted && !person.laborData.physicalLocation?.trim()) {
-                                        <small class="field-error">Escribe la ubicación física.</small>
-                                    }
-                                </div>
-
-                                <div class="form-field form-field-full">
-                                    <label for="laborPhone">Teléfono de oficina *</label>
-                                    <div class="phone-input-row">
-                                        <p-select
-                                            inputId="laborPhoneCode"
-                                            [options]="officePhoneCodeOptions"
-                                            optionLabel="label"
-                                            optionValue="value"
-                                            placeholder="Seleccione..."
-                                            [(ngModel)]="person.laborData.officePhoneCode"
-                                            appendTo="body"
-                                            scrollHeight="300px"
-                                            styleClass="w-full phone-code-select"
-                                        />
-                                        <input pInputText id="laborPhone" inputmode="numeric" [(ngModel)]="person.laborData.officePhone" placeholder="Ingrese..." />
+                                <div class="form-row">
+                                    <div class="form-field">
+                                        <label for="laborLocation">Ubicación física <span class="required-mark">*</span></label>
+                                        <input pInputText id="laborLocation" [(ngModel)]="person.laborData.physicalLocation" placeholder="Ingrese..." />
+                                        @if (submitted && !person.laborData.physicalLocation?.trim()) {
+                                            <small class="field-error">Escribe la ubicación física.</small>
+                                        }
                                     </div>
-                                    @if (officePhoneError()) {
-                                        <small class="field-error">{{ officePhoneError() }}</small>
-                                    }
+
+                                    <div class="form-field">
+                                        <label for="laborPhone">Teléfono de oficina <span class="required-mark">*</span></label>
+                                        <div class="phone-input-row">
+                                            <p-select
+                                                inputId="laborPhoneCode"
+                                                [options]="officePhoneCodeOptions"
+                                                optionLabel="label"
+                                                optionValue="value"
+                                                placeholder="Seleccione..."
+                                                [(ngModel)]="person.laborData.officePhoneCode"
+                                                appendTo="body"
+                                                scrollHeight="300px"
+                                                styleClass="w-full phone-code-select"
+                                            />
+                                            <input pInputText id="laborPhone" inputmode="numeric" [(ngModel)]="person.laborData.officePhone" (blur)="onOfficePhoneBlur()" placeholder="Ingrese..." />
+                                        </div>
+                                        @if (officePhoneError()) {
+                                            <small class="field-error">{{ officePhoneError() }}</small>
+                                        }
+                                    </div>
                                 </div>
 
                                 <div class="form-field">
@@ -400,7 +408,7 @@
                                     <input pInputText id="laborTitular" [(ngModel)]="person.laborData.titularPosition" [disabled]="true" placeholder="Ingrese..." />
                                 </div>
                                 <div class="form-field">
-                                    <label for="laborPosition">Cargo o puesto de trabajo que ejerce *</label>
+                                    <label for="laborPosition">Cargo o puesto de trabajo que ejerce <span class="required-mark">*</span></label>
                                     <input pInputText id="laborPosition" [(ngModel)]="person.type" placeholder="Ingrese..." />
                                     @if (submitted && !person.type.trim()) {
                                         <small class="field-error">Ingresa el cargo o puesto de trabajo que ejerce.</small>
@@ -416,7 +424,7 @@
                                     <input pInputText id="laborPayroll" [(ngModel)]="person.laborData.payrollCode" [disabled]="true" placeholder="Ingrese..." />
                                 </div>
                                 <div class="form-field">
-                                    <label for="laborPersonStatus">Estado laboral *</label>
+                                    <label for="laborPersonStatus">Estado laboral <span class="required-mark">*</span></label>
                                     <p-select
                                         id="laborPersonStatus"
                                         [options]="statusOptions"
@@ -617,7 +625,7 @@
                                         } @else {
                                             <div class="form-field form-field-full">
                                                 <h4 style="margin: 0; font-size: 0.95rem; font-weight: 700; color: var(--primary-700, #1d4ed8)">Datos Básicos</h4>
-                                                <small style="color: var(--text-color-secondary, #64748b)">Campos obligatorios (*)</small>
+                                                <small style="color: var(--text-color-secondary, #64748b)">Campos obligatorios (<span class="required-mark">*</span>)</small>
                                             </div>
 
                                         <div class="form-field">
@@ -651,11 +659,11 @@
                                                     </span>
                                                 </div>
                                                 <div class="form-field">
-                                                    <label for="memberRepDocType-{{$index}}">Tipo de documento del representante *</label>
+                                                    <label for="memberRepDocType-{{$index}}">Tipo de documento del representante <span class="required-mark">*</span></label>
                                                     <p-select inputId="memberRepDocType-{{$index}}" [options]="documentTypeSelectOptions" optionLabel="label" optionValue="value" placeholder="Seleccione..." [(ngModel)]="member.representativeDocumentType" (ngModelChange)="onFamilyMemberRepresentativeChange(member)" appendTo="body" scrollHeight="300px" styleClass="w-full" [showClear]="true" />
                                                 </div>
                                                 <div class="form-field">
-                                                    <label for="memberRepDocNumber-{{$index}}">Nro. de documento del representante *</label>
+                                                    <label for="memberRepDocNumber-{{$index}}">Nro. de documento del representante <span class="required-mark">*</span></label>
                                                     <input pInputText id="memberRepDocNumber-{{$index}}" [(ngModel)]="member.representativeDocumentNumber" (ngModelChange)="onFamilyMemberRepresentativeChange(member)" placeholder="Ingrese..." />
                                                 </div>
                                                 <div class="form-field">
@@ -698,7 +706,7 @@
                                         }
 
                                         <div class="form-field">
-                                            <label for="memberFirstName-{{$index}}">Primer nombre *</label>
+                                            <label for="memberFirstName-{{$index}}">Primer nombre <span class="required-mark">*</span></label>
                                             <input pInputText id="memberFirstName-{{$index}}" [(ngModel)]="member.firstName" placeholder="Ingrese..." />
                                         </div>
                                         <div class="form-field">
@@ -706,7 +714,7 @@
                                             <input pInputText id="memberSecondName-{{$index}}" [(ngModel)]="member.secondName" placeholder="Ingrese..." />
                                         </div>
                                         <div class="form-field">
-                                            <label for="memberLastName-{{$index}}">Primer apellido *</label>
+                                            <label for="memberLastName-{{$index}}">Primer apellido <span class="required-mark">*</span></label>
                                             <input pInputText id="memberLastName-{{$index}}" [(ngModel)]="member.lastName" placeholder="Ingrese..." />
                                         </div>
                                         <div class="form-field">
@@ -715,11 +723,11 @@
                                         </div>
 
                                         <div class="form-field">
-                                            <label for="memberGender-{{$index}}">Sexo *</label>
+                                            <label for="memberGender-{{$index}}">Sexo <span class="required-mark">*</span></label>
                                             <p-select inputId="memberGender-{{$index}}" [options]="genderOptions" optionLabel="label" optionValue="value" placeholder="Seleccione..." [(ngModel)]="member.gender" appendTo="body" scrollHeight="300px" styleClass="w-full" />
                                         </div>
                                         <div class="form-field">
-                                            <label for="memberBirthDate-{{$index}}">Fecha de nacimiento *</label>
+                                            <label for="memberBirthDate-{{$index}}">Fecha de nacimiento <span class="required-mark">*</span></label>
                                             <p-datepicker
                                                 inputId="memberBirthDate-{{$index}}"
                                                 [(ngModel)]="familyMemberBirthDatePickers[$index]"
@@ -734,51 +742,55 @@
                                             />
                                         </div>
                                         <div class="form-field">
-                                            <label for="memberMaritalStatus-{{$index}}">Estado civil *</label>
+                                            <label for="memberMaritalStatus-{{$index}}">Estado civil <span class="required-mark">*</span></label>
                                             <p-select inputId="memberMaritalStatus-{{$index}}" [options]="maritalStatusOptions" optionLabel="label" optionValue="value" placeholder="Seleccione..." [(ngModel)]="member.maritalStatus" appendTo="body" scrollHeight="380px" styleClass="w-full" />
                                         </div>
-                                        <div class="form-field">
-                                            <label for="memberRelationship-{{$index}}">Parentesco *</label>
-                                            <p-select inputId="memberRelationship-{{$index}}" [options]="relationshipOptions" optionLabel="label" optionValue="value" placeholder="Seleccione..." [(ngModel)]="member.relationship" appendTo="body" scrollHeight="300px" styleClass="w-full" />
+                                        <div class="form-row">
+                                            <div class="form-field">
+                                                <label for="memberRelationship-{{$index}}">Parentesco <span class="required-mark">*</span></label>
+                                                <p-select inputId="memberRelationship-{{$index}}" [options]="relationshipOptions" optionLabel="label" optionValue="value" placeholder="Seleccione..." [(ngModel)]="member.relationship" appendTo="body" scrollHeight="300px" styleClass="w-full" />
+                                            </div>
+                                            <div class="form-field">
+                                                <label for="memberEmail-{{$index}}">Correo electrónico personal <span class="required-mark">*</span></label>
+                                                <input pInputText id="memberEmail-{{$index}}" type="email" [(ngModel)]="member.email" placeholder="Ingrese..." />
+                                            </div>
                                         </div>
 
-                                        <div class="form-field form-field-full">
-                                            <label for="memberPersonalPhone-{{$index}}">Teléfono personal *</label>
-                                            <div class="phone-input-row">
-                                                <p-select
-                                                    inputId="memberPersonalPhoneCode-{{$index}}"
-                                                    [options]="personalPhoneCodeOptions"
-                                                    optionLabel="label"
-                                                    optionValue="value"
-                                                    placeholder="Seleccione..."
-                                                    [(ngModel)]="member.personalPhoneCode"
-                                                    appendTo="body"
-                                                    scrollHeight="300px"
-                                                    styleClass="w-full phone-code-select"
-                                                />
-                                                <input pInputText id="memberPersonalPhone-{{$index}}" inputmode="numeric" [(ngModel)]="member.personalPhone" placeholder="Ingrese..." />
+                                        <div class="form-row">
+                                            <div class="form-field">
+                                                <label for="memberPersonalPhone-{{$index}}">Teléfono personal <span class="required-mark">*</span></label>
+                                                <div class="phone-input-row">
+                                                    <p-select
+                                                        inputId="memberPersonalPhoneCode-{{$index}}"
+                                                        [options]="personalPhoneCodeOptions"
+                                                        optionLabel="label"
+                                                        optionValue="value"
+                                                        placeholder="Seleccione..."
+                                                        [(ngModel)]="member.personalPhoneCode"
+                                                        appendTo="body"
+                                                        scrollHeight="300px"
+                                                        styleClass="w-full phone-code-select"
+                                                    />
+                                                    <input pInputText id="memberPersonalPhone-{{$index}}" inputmode="numeric" [(ngModel)]="member.personalPhone" (blur)="onFamilyMemberPhoneBlur($index, 'personal')" placeholder="Ingrese..." />
+                                                </div>
                                             </div>
-                                        </div>
-                                        <div class="form-field form-field-full">
-                                            <label for="memberHomePhone-{{$index}}">Teléfono de habitación</label>
-                                            <div class="phone-input-row">
-                                                <p-select
-                                                    inputId="memberHomePhoneCode-{{$index}}"
-                                                    [options]="homePhoneCodeOptions"
-                                                    optionLabel="label"
-                                                    optionValue="value"
-                                                    placeholder="Seleccione..."
-                                                    [(ngModel)]="member.homePhoneCode"
-                                                    appendTo="body"
-                                                    scrollHeight="300px"
-                                                    styleClass="w-full phone-code-select"
-                                                />
-                                                <input pInputText id="memberHomePhone-{{$index}}" inputmode="numeric" [(ngModel)]="member.homePhone" placeholder="Ingrese..." />
+                                            <div class="form-field">
+                                                <label for="memberHomePhone-{{$index}}">Teléfono de habitación</label>
+                                                <div class="phone-input-row">
+                                                    <p-select
+                                                        inputId="memberHomePhoneCode-{{$index}}"
+                                                        [options]="homePhoneCodeOptions"
+                                                        optionLabel="label"
+                                                        optionValue="value"
+                                                        placeholder="Seleccione..."
+                                                        [(ngModel)]="member.homePhoneCode"
+                                                        appendTo="body"
+                                                        scrollHeight="300px"
+                                                        styleClass="w-full phone-code-select"
+                                                    />
+                                                    <input pInputText id="memberHomePhone-{{$index}}" inputmode="numeric" [(ngModel)]="member.homePhone" (blur)="onFamilyMemberPhoneBlur($index, 'home')" placeholder="Ingrese..." />
+                                                </div>
                                             </div>
-                                        </div>
-                                        <div class="form-field">
-                                            <label for="memberEmail-{{$index}}">Correo electrónico personal *</label>
-                                            <input pInputText id="memberEmail-{{$index}}" type="email" [(ngModel)]="member.email" placeholder="Ingrese..." />
                                         </div>
 
                                         <div class="form-field form-field-full" style="margin-top: 1rem; border-top: 1px solid var(--surface-200, #e2e8f0); padding-top: 1rem">
@@ -786,13 +798,13 @@
                                         </div>
 
                                         <div class="form-field">
-                                            <label for="memberLaterality-{{$index}}">Lateralidad *</label>
+                                            <label for="memberLaterality-{{$index}}">Lateralidad <span class="required-mark">*</span></label>
                                             <p-select inputId="memberLaterality-{{$index}}" [options]="lateralityOptions" optionLabel="label" optionValue="value" placeholder="Seleccione..." [(ngModel)]="member.laterality" appendTo="body" scrollHeight="300px" styleClass="w-full" [showClear]="true" />
                                         </div>
 
                                         @if (familyMemberMedicalAllowed(member)) {
                                             <div class="form-field">
-                                                <label for="memberHasDisability-{{$index}}">¿Tiene alguna discapacidad? *</label>
+                                                <label for="memberHasDisability-{{$index}}">¿Tiene alguna discapacidad? <span class="required-mark">*</span></label>
                                                 <p-select inputId="memberHasDisability-{{$index}}" [options]="yesNoOptions" optionLabel="label" optionValue="value" [(ngModel)]="member.hasDisability" (ngModelChange)="onFamilyMemberDisabilityChange($index, $event)" appendTo="body" scrollHeight="300px" styleClass="w-full" />
                                             </div>
                                             <div class="form-field">
@@ -809,7 +821,7 @@
                                             </div>
 
                                             <div class="form-field">
-                                                <label for="memberHasAllergies-{{$index}}">Alergias *</label>
+                                                <label for="memberHasAllergies-{{$index}}">Alergias <span class="required-mark">*</span></label>
                                                 <p-select inputId="memberHasAllergies-{{$index}}" [options]="yesNoOptions" optionLabel="label" optionValue="value" [(ngModel)]="member.hasAllergies" appendTo="body" scrollHeight="300px" styleClass="w-full" />
                                             </div>
                                             <div class="form-field">
@@ -851,7 +863,7 @@
                     <p-tabpanel value="2">
                         @if (person.vacationData) {
                             <div class="form-grid" style="margin-top: 1rem">
-                                <div class="form-field form-field-full">
+                                <div class="form-field">
                                     <label for="vacStatus">Estado de vacaciones</label>
                                     <p-select id="vacStatus" [options]="vacationStatusOptions" optionLabel="label" optionValue="value" [(ngModel)]="person.vacationData.status" appendTo="body" scrollHeight="350px" styleClass="w-full" />
                                 </div>
@@ -914,56 +926,59 @@
                                 </div>
 
                                 <div class="form-field form-field-full">
-                                    <label style="font-weight: 700; color: var(--primary-700, #1d4ed8)">En caso de emergencia</label>
-                                </div>
-                                <div class="form-field">
-                                    <label for="emgName">Nombre(s) y apellido(s) *</label>
-                                    <input pInputText id="emgName" [(ngModel)]="person.medicalData.emergencyContactName" placeholder="Ingrese..." />
-                                </div>
-                                <div class="form-field">
-                                    <label for="emgPhone">Teléfono personal *</label>
-                                    <div class="phone-input-row">
-                                        <p-select inputId="emgPhoneCode" [options]="personalPhoneCodeOptions" optionLabel="label" optionValue="value" placeholder="Código" [(ngModel)]="emergencyPhoneCode" appendTo="body" styleClass="w-full phone-code-select" ariaLabel="Código del teléfono de emergencia" />
-                                        <input pInputText id="emgPhone" type="tel" [(ngModel)]="emergencyPhoneNumber" placeholder="1234567" />
-                                    </div>
-                                </div>
-                                <div class="form-field">
-                                    <label for="emgRel">Parentesco *</label>
-                                    <p-select id="emgRel" [options]="emergencyRelationshipOptions" optionLabel="label" optionValue="value" placeholder="Seleccione..." [(ngModel)]="person.medicalData.emergencyContactRelationship" appendTo="body" scrollHeight="300px" styleClass="w-full" />
-                                </div>
-                                @if (emergencyContactError(1)) {
-                                    <div class="form-field form-field-full">
-                                        <small class="field-error">{{ emergencyContactError(1) }}</small>
-                                    </div>
-                                }
-
-                                <div class="form-field form-field-full">
-                                    <label style="font-weight: 700; color: var(--primary-700, #1d4ed8)">Segundo contacto de emergencia</label>
-                                </div>
-                                <div class="form-field">
-                                    <label for="emgName2">Nombre(s) y apellido(s) *</label>
-                                    <input pInputText id="emgName2" [(ngModel)]="person.medicalData.secondaryEmergencyContactName" placeholder="Ingrese..." />
-                                </div>
-                                <div class="form-field">
-                                    <label for="emgPhone2">Teléfono personal *</label>
-                                    <div class="phone-input-row">
-                                        <p-select inputId="emgPhoneCode2" [options]="personalPhoneCodeOptions" optionLabel="label" optionValue="value" placeholder="Código" [(ngModel)]="secondaryEmergencyPhoneCode" appendTo="body" styleClass="w-full phone-code-select" ariaLabel="Código del segundo teléfono de emergencia" />
-                                        <input pInputText id="emgPhone2" type="tel" [(ngModel)]="secondaryEmergencyPhoneNumber" placeholder="1234567" />
-                                    </div>
-                                </div>
-                                <div class="form-field">
-                                    <label for="emgRel2">Parentesco *</label>
-                                    <p-select id="emgRel2" [options]="emergencyRelationshipOptions" optionLabel="label" optionValue="value" placeholder="Seleccione..." [(ngModel)]="person.medicalData.secondaryEmergencyContactRelationship" appendTo="body" scrollHeight="300px" styleClass="w-full" />
-                                </div>
-                                @if (emergencyContactError(2)) {
-                                    <div class="form-field form-field-full">
-                                        <small class="field-error">{{ emergencyContactError(2) }}</small>
-                                    </div>
-                                }
-
-                                <div class="form-field form-field-full">
                                     <label for="medObs">Observaciones médicas</label>
                                     <textarea pTextarea id="medObs" rows="3" [(ngModel)]="person.medicalData.observations" placeholder="Cualquier otra información médica relevante" style="width: 100%"></textarea>
+                                </div>
+                            </div>
+                        }
+                    </p-tabpanel>
+
+                    <!-- ===================== TAB 9: DATOS DE EMERGENCIA ===================== -->
+                    <p-tabpanel value="9">
+                        @if (person.medicalData) {
+                            <div class="emergency-contacts-grid" style="margin-top: 1rem">
+                                <div class="emergency-contact-card">
+                                    <h3 style="margin: 0; font-size: 1.05rem; font-weight: 700; color: var(--primary-700, #1d4ed8)">En caso de emergencia</h3>
+                                    <div class="form-field">
+                                        <label for="emgName">Nombre(s) y apellido(s) <span class="required-mark">*</span></label>
+                                        <input pInputText id="emgName" [ngModel]="person.medicalData.emergencyContactName" (ngModelChange)="onEmergencyContactNameChange(1, $event)" placeholder="Ingrese..." />
+                                    </div>
+                                    <div class="form-field">
+                                        <label for="emgPhone">Teléfono personal <span class="required-mark">*</span></label>
+                                        <div class="phone-input-row">
+                                            <p-select inputId="emgPhoneCode" [options]="personalPhoneCodeOptions" optionLabel="label" optionValue="value" placeholder="Código" [(ngModel)]="emergencyPhoneCode" appendTo="body" styleClass="w-full phone-code-select" ariaLabel="Código del teléfono de emergencia" />
+                                            <input pInputText id="emgPhone" type="tel" [(ngModel)]="emergencyPhoneNumber" (blur)="onEmergencyPhoneBlur(1)" placeholder="1234567" />
+                                        </div>
+                                    </div>
+                                    <div class="form-field">
+                                        <label for="emgRel">Parentesco <span class="required-mark">*</span></label>
+                                        <p-select id="emgRel" [options]="emergencyRelationshipOptions" optionLabel="label" optionValue="value" placeholder="Seleccione..." [(ngModel)]="person.medicalData.emergencyContactRelationship" appendTo="body" scrollHeight="300px" styleClass="w-full" />
+                                    </div>
+                                    @if (emergencyContactError(1)) {
+                                        <small class="field-error">{{ emergencyContactError(1) }}</small>
+                                    }
+                                </div>
+
+                                <div class="emergency-contact-card">
+                                    <h3 style="margin: 0; font-size: 1.05rem; font-weight: 700; color: var(--primary-700, #1d4ed8)">Segundo contacto de emergencia</h3>
+                                    <div class="form-field">
+                                        <label for="emgName2">Nombre(s) y apellido(s) <span class="required-mark">*</span></label>
+                                        <input pInputText id="emgName2" [ngModel]="person.medicalData.secondaryEmergencyContactName" (ngModelChange)="onEmergencyContactNameChange(2, $event)" placeholder="Ingrese..." />
+                                    </div>
+                                    <div class="form-field">
+                                        <label for="emgPhone2">Teléfono personal <span class="required-mark">*</span></label>
+                                        <div class="phone-input-row">
+                                            <p-select inputId="emgPhoneCode2" [options]="personalPhoneCodeOptions" optionLabel="label" optionValue="value" placeholder="Código" [(ngModel)]="secondaryEmergencyPhoneCode" appendTo="body" styleClass="w-full phone-code-select" ariaLabel="Código del segundo teléfono de emergencia" />
+                                            <input pInputText id="emgPhone2" type="tel" [(ngModel)]="secondaryEmergencyPhoneNumber" (blur)="onEmergencyPhoneBlur(2)" placeholder="1234567" />
+                                        </div>
+                                    </div>
+                                    <div class="form-field">
+                                        <label for="emgRel2">Parentesco <span class="required-mark">*</span></label>
+                                        <p-select id="emgRel2" [options]="emergencyRelationshipOptions" optionLabel="label" optionValue="value" placeholder="Seleccione..." [(ngModel)]="person.medicalData.secondaryEmergencyContactRelationship" appendTo="body" scrollHeight="300px" styleClass="w-full" />
+                                    </div>
+                                    @if (emergencyContactError(2)) {
+                                        <small class="field-error">{{ emergencyContactError(2) }}</small>
+                                    }
                                 </div>
                             </div>
                         }
@@ -980,21 +995,46 @@
                                 <div class="form-field form-field-full">
                                     <div class="housing-location-grid">
                                         <div class="form-field">
-                                            <label for="housingState">Estado *</label>
+                                            <label for="housingState">Estado <span class="required-mark">*</span></label>
                                             <p-select id="housingState" [options]="departmentOptions" optionLabel="label" optionValue="value" placeholder="Seleccione..." [(ngModel)]="person.department" (ngModelChange)="onDepartmentChange()" appendTo="body" scrollHeight="350px" styleClass="w-full" />
                                             @if (submitted && !person.department) {
                                                 <small class="field-error">Selecciona el estado.</small>
                                             }
                                         </div>
+
                                         <div class="form-field">
-                                            <label for="housingMunicipality">Municipio *</label>
+                                            <label for="housingCity">Ciudad</label>
+                                            <p-select
+                                                id="housingCity"
+                                                [options]="cityOptions"
+                                                optionLabel="label"
+                                                optionValue="value"
+                                                placeholder="Seleccione primero el estado"
+                                                [disabled]="!person.department"
+                                                [(ngModel)]="citySelection"
+                                                (ngModelChange)="onCitySelectionChange($event)"
+                                                appendTo="body"
+                                                scrollHeight="350px"
+                                                styleClass="w-full"
+                                            />
+                                            <small>Si no encuentra la ciudad, seleccione «Otro» para escribirla.</small>
+                                        </div>
+                                        @if (citySelection === 'Otro') {
+                                            <div class="form-field">
+                                                <label for="housingOtherCity">Escriba la ciudad</label>
+                                                <input pInputText id="housingOtherCity" [(ngModel)]="person.city" placeholder="Ingrese el nombre de la ciudad" />
+                                            </div>
+                                        }
+
+                                        <div class="form-field">
+                                            <label for="housingMunicipality">Municipio <span class="required-mark">*</span></label>
                                             <p-select id="housingMunicipality" [options]="housingMunicipalityOptions" optionLabel="label" optionValue="value" placeholder="Seleccione..." [(ngModel)]="person.housingData.municipality" (ngModelChange)="onHousingMunicipalityChange()" appendTo="body" scrollHeight="350px" styleClass="w-full" />
                                             @if (submitted && !person.housingData.municipality) {
                                                 <small class="field-error">Selecciona el municipio.</small>
                                             }
                                         </div>
                                         <div class="form-field">
-                                            <label for="housingParish">Parroquia *</label>
+                                            <label for="housingParish">Parroquia <span class="required-mark">*</span></label>
                                             <p-select id="housingParish" [options]="housingParishOptions" optionLabel="label" optionValue="value" placeholder="Seleccione..." [editable]="true" [(ngModel)]="person.housingData.parish" appendTo="body" scrollHeight="350px" styleClass="w-full" />
                                             @if (submitted && !person.housingData.parish) {
                                                 <small class="field-error">Selecciona o escribe la parroquia.</small>
@@ -1003,37 +1043,13 @@
                                     </div>
                                 </div>
 
-                                <div class="form-field">
-                                    <label for="housingCity">Ciudad</label>
-                                    <p-select
-                                        id="housingCity"
-                                        [options]="cityOptions"
-                                        optionLabel="label"
-                                        optionValue="value"
-                                        placeholder="Seleccione primero el estado"
-                                        [disabled]="!person.department"
-                                        [(ngModel)]="citySelection"
-                                        (ngModelChange)="onCitySelectionChange($event)"
-                                        appendTo="body"
-                                        scrollHeight="350px"
-                                        styleClass="w-full"
-                                    />
-                                    <small>Si no encuentra la ciudad, seleccione «Otro» para escribirla.</small>
-                                </div>
-                                @if (citySelection === 'Otro') {
-                                    <div class="form-field">
-                                        <label for="housingOtherCity">Escriba la ciudad</label>
-                                        <input pInputText id="housingOtherCity" [(ngModel)]="person.city" placeholder="Ingrese el nombre de la ciudad" />
-                                    </div>
-                                }
-
                                 <div class="form-field form-field-full">
                                     <label for="housingAddress">Dirección</label>
                                     <input pInputText id="housingAddress" [(ngModel)]="person.address" placeholder="Ingrese la dirección de habitación" />
                                 </div>
 
                                 <div class="form-field form-field-full">
-                                    <label>Tipo de dirección *</label>
+                                    <label>Tipo de dirección <span class="required-mark">*</span></label>
                                     <div class="address-type-grid">
                                         <div class="address-type-group">
                                             <div class="address-type-options">
@@ -1089,7 +1105,7 @@
                                 </div>
 
                                 <div class="form-field form-field-full">
-                                    <label for="housingReference">Punto de referencias *</label>
+                                    <label for="housingReference">Punto de referencia <span class="required-mark">*</span></label>
                                     <input pInputText id="housingReference" [(ngModel)]="person.housingData.referencePoint" placeholder="Ingrese..." />
                                     @if (submitted && !person.housingData.referencePoint?.trim()) {
                                         <small class="field-error">Escribe un punto de referencia.</small>
@@ -1100,37 +1116,61 @@
                                     <h3 style="margin: 0; font-size: 1.05rem; font-weight: 700; color: var(--primary-700, #1d4ed8)">Características de la vivienda</h3>
                                 </div>
 
-                                <div class="form-field">
-                                    <label for="housingType">Tipo de vivienda</label>
-                                    <p-select id="housingType" [options]="housingTypeOptions" optionLabel="label" optionValue="value" placeholder="Seleccionar" [(ngModel)]="person.housingData.housingType" appendTo="body" scrollHeight="350px" styleClass="w-full" [showClear]="true" />
-                                </div>
-                                <div class="form-field">
-                                    <label for="housingCond">Condición de la vivienda</label>
-                                    <p-select id="housingCond" [options]="housingConditionOptions" optionLabel="label" optionValue="value" placeholder="Seleccionar" [(ngModel)]="person.housingData.housingCondition" appendTo="body" scrollHeight="350px" styleClass="w-full" [showClear]="true" />
-                                </div>
-
-                                <div class="form-field">
-                                    <label for="yearsAddr">Años en la dirección actual</label>
-                                    <p-inputnumber id="yearsAddr" [(ngModel)]="person.housingData.yearsAtAddress" [min]="0" [showButtons]="true" styleClass="w-full" />
-                                </div>
-                                <div class="form-field">
-                                    <label for="numRooms">Número de habitaciones</label>
-                                    <p-inputnumber id="numRooms" [(ngModel)]="person.housingData.numberOfRooms" [min]="0" [showButtons]="true" styleClass="w-full" />
-                                </div>
-                                <div class="form-field">
-                                    <label for="numPeople">Personas en el hogar</label>
-                                    <p-inputnumber id="numPeople" [(ngModel)]="person.housingData.numberOfPeopleInHouse" [min]="0" [showButtons]="true" styleClass="w-full" />
-                                </div>
-
                                 <div class="form-field form-field-full">
-                                    <div style="display: flex; align-items: center; gap: 0.5rem">
-                                        <p-checkbox [(ngModel)]="person.housingData.hasBasicServices" [binary]="true" inputId="hasBasicServices" />
-                                        <label for="hasBasicServices" style="margin: 0; cursor: pointer">Cuenta con servicios básicos (agua, electricidad, gas)</label>
+                                    <div class="housing-features-grid">
+                                        <div class="form-field">
+                                            <label for="housingType">Tipo de vivienda</label>
+                                            <p-select id="housingType" [options]="housingTypeOptions" optionLabel="label" optionValue="value" placeholder="Seleccionar" [(ngModel)]="person.housingData.housingType" appendTo="body" scrollHeight="350px" styleClass="w-full" [showClear]="true" />
+                                        </div>
+                                        <div class="form-field">
+                                            <label for="housingCond">Condición de la vivienda</label>
+                                            <p-select id="housingCond" [options]="housingConditionOptions" optionLabel="label" optionValue="value" placeholder="Seleccionar" [(ngModel)]="person.housingData.housingCondition" appendTo="body" scrollHeight="350px" styleClass="w-full" [showClear]="true" />
+                                        </div>
+                                        <div class="form-field">
+                                            <label for="yearsAddr">Años en la dirección actual</label>
+                                            <p-inputnumber id="yearsAddr" [(ngModel)]="person.housingData.yearsAtAddress" [min]="0" [showButtons]="true" styleClass="w-full" />
+                                        </div>
+
+                                        <div class="form-field">
+                                            <label for="numRooms">Número de habitaciones</label>
+                                            <p-inputnumber id="numRooms" [(ngModel)]="person.housingData.numberOfRooms" [min]="0" [showButtons]="true" styleClass="w-full" />
+                                        </div>
+                                        <div class="form-field">
+                                            <label for="numPeople">Personas en el hogar</label>
+                                            <p-inputnumber id="numPeople" [(ngModel)]="person.housingData.numberOfPeopleInHouse" [min]="0" [showButtons]="true" styleClass="w-full" />
+                                        </div>
+                                        <div class="form-field housing-feature-check">
+                                            <div style="display: flex; align-items: center; gap: 0.5rem">
+                                                <p-checkbox [(ngModel)]="person.housingData.hasBasicServices" [binary]="true" inputId="hasBasicServices" />
+                                                <label for="hasBasicServices" style="margin: 0; cursor: pointer">Cuenta con servicios básicos (agua, electricidad, gas)</label>
+                                            </div>
+                                        </div>
                                     </div>
                                 </div>
 
+                                @if (person.housingData.hasBasicServices) {
+                                    <div class="form-field form-field-full">
+                                        <label>Especifique cuáles servicios tiene</label>
+                                        <div class="basic-services-grid">
+                                            @for (service of basicServiceOptions; track service) {
+                                                <div class="basic-service-row">
+                                                    <span class="basic-service-name">{{ service }}</span>
+                                                    <label class="address-type-option">
+                                                        <input type="radio" [name]="'basicService-' + service" [checked]="hasBasicService(service)" (change)="setBasicService(service, true)" />
+                                                        <span>Sí</span>
+                                                    </label>
+                                                    <label class="address-type-option">
+                                                        <input type="radio" [name]="'basicService-' + service" [checked]="!hasBasicService(service)" (change)="setBasicService(service, false)" />
+                                                        <span>No</span>
+                                                    </label>
+                                                </div>
+                                            }
+                                        </div>
+                                    </div>
+                                }
+
                                 <div class="form-field form-field-full">
-                                    <label for="housingObs">Observaciones</label>
+                                    <label for="housingObs">Observación(es)</label>
                                     <textarea pTextarea id="housingObs" rows="3" [(ngModel)]="person.housingData.observations" placeholder="Notas adicionales sobre la vivienda" style="width: 100%"></textarea>
                                 </div>
                             </div>
@@ -1142,7 +1182,7 @@
                         @if (person.additionalData && person.medicalData && person.familyData) {
                             <div class="form-grid" style="margin-top: 1rem">
                                 <div class="form-field">
-                                    <label for="hasOccupationalDisease">¿Tiene alguna enfermedad ocupacional? *</label>
+                                    <label for="hasOccupationalDisease">¿Tiene alguna enfermedad ocupacional? <span class="required-mark">*</span></label>
                                     <p-select id="hasOccupationalDisease" [options]="yesNoOptions" optionLabel="label" optionValue="value" placeholder="Seleccione..." [(ngModel)]="person.medicalData.hasOccupationalDisease" (ngModelChange)="onOccupationalDiseaseChange($event)" appendTo="body" scrollHeight="300px" styleClass="w-full" />
                                 </div>
                                 <div class="form-field">
@@ -1151,7 +1191,7 @@
                                 </div>
 
                                 <div class="form-field">
-                                    <label for="hasDisability">¿Tiene alguna discapacidad? *</label>
+                                    <label for="hasDisability">¿Tiene alguna discapacidad? <span class="required-mark">*</span></label>
                                     <p-select id="hasDisability" [options]="yesNoOptions" optionLabel="label" optionValue="value" placeholder="Seleccione..." [(ngModel)]="person.medicalData.hasDisability" (ngModelChange)="onDisabilityChange($event)" appendTo="body" scrollHeight="300px" styleClass="w-full" />
                                 </div>
                                 <div class="form-field">
@@ -1168,7 +1208,7 @@
                                 </div>
 
                                 <div class="form-field">
-                                    <label for="laterality">Lateralidad *</label>
+                                    <label for="laterality">Lateralidad <span class="required-mark">*</span></label>
                                     <p-select id="laterality" [options]="lateralityOptions" optionLabel="label" optionValue="value" placeholder="Seleccione..." [(ngModel)]="person.medicalData.laterality" appendTo="body" scrollHeight="300px" styleClass="w-full" [showClear]="true" />
                                 </div>
                                 <div class="form-field">
@@ -1177,7 +1217,7 @@
                                 </div>
 
                                 <div class="form-field">
-                                    <label for="militaryReg">Inscripción militar *</label>
+                                    <label for="militaryReg">Inscripción militar <span class="required-mark">*</span></label>
                                     <p-select id="militaryReg" [options]="militaryRegistrationOptions" optionLabel="label" optionValue="value" placeholder="Seleccione..." [(ngModel)]="person.additionalData.militaryRegistration" (ngModelChange)="onMilitaryRegistrationChange($event)" appendTo="body" scrollHeight="300px" styleClass="w-full" />
                                 </div>
                                 <div class="form-field">
@@ -1186,7 +1226,7 @@
                                 </div>
 
                                 <div class="form-field">
-                                    <label for="childrenCount">Cantidad de hijos *</label>
+                                    <label for="childrenCount">Cantidad de hijos <span class="required-mark">*</span></label>
                                     <p-select id="childrenCount" [options]="childrenCountOptions" optionLabel="label" optionValue="value" placeholder="Seleccione..." [(ngModel)]="person.familyData.numberOfChildren" appendTo="body" scrollHeight="300px" styleClass="w-full" />
                                 </div>
                                 <div class="form-field">
@@ -1220,10 +1260,11 @@
                     </p-tabpanel>
                     <p-tabpanel value="6">
                         <div class="form-grid" style="margin-top: 1rem">
-                            <div class="form-field form-field-full">
-                                <h3 style="margin: 0; font-size: 1.05rem; font-weight: 700; color: var(--primary-700, #1d4ed8)">Datos académicos</h3>
-                                <small style="color: var(--text-color-secondary, #64748b)">Registra cada título obtenido o en curso.</small>
-                            </div>
+                            @if (academicTitlesLine(); as titlesLine) {
+                                <div class="form-field form-field-full">
+                                    <small class="field-hint">Títulos añadidos: {{ titlesLine }}</small>
+                                </div>
+                            }
                             @for (title of person.academicData!.titles; track $index) {
                                 <div class="form-field form-field-full">
                                     <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.5rem">
@@ -1232,7 +1273,7 @@
                                     </div>
                                 </div>
                                 <div class="form-field">
-                                    <label for="academicLevel-{{ $index }}">Nivel académico *</label>
+                                    <label for="academicLevel-{{ $index }}">Nivel académico <span class="required-mark">*</span></label>
                                     <p-select [inputId]="'academicLevel-' + $index" [options]="academicLevelOptions" optionLabel="label" optionValue="value" placeholder="Seleccione..." [(ngModel)]="title.academicLevel" appendTo="body" [showClear]="true" styleClass="w-full"></p-select>
                                 </div>
                                 <div class="form-field">
@@ -1240,21 +1281,21 @@
                                     <input pInputText id="specialty-{{ $index }}" [(ngModel)]="title.specialty" placeholder="Ingrese especialidad..." />
                                 </div>
                                 <div class="form-field">
-                                    <label for="graduated-{{ $index }}">¿Graduado(a)? *</label>
+                                    <label for="graduated-{{ $index }}">¿Graduado(a)? <span class="required-mark">*</span></label>
                                     <p-select [inputId]="'graduated-' + $index" [options]="yesNoOptions" optionLabel="label" optionValue="value" placeholder="Seleccione..." [(ngModel)]="title.graduated" appendTo="body" [showClear]="true" styleClass="w-full"></p-select>
                                 </div>
                                 <div class="form-field">
-                                    <label for="university-{{ $index }}">¿En qué universidad estudió o estudia?</label>
-                                    <input pInputText id="university-{{ $index }}" [(ngModel)]="title.university" placeholder="Ingrese el nombre de la universidad" />
-                                    @if (universityError($index)) {
-                                        <small class="field-error">{{ universityError($index) }}</small>
-                                    }
-                                </div>
-                                <div class="form-field form-field-full">
                                     <label for="completionYear-{{ $index }}">Año en que culminó o estima culminar sus estudios</label>
                                     <input pInputText id="completionYear-{{ $index }}" type="text" inputmode="numeric" [(ngModel)]="title.completionYear" (ngModelChange)="onCompletionYearChange($index)" placeholder="Ej. 2027" />
                                     @if (completionYearError($index)) {
                                         <small class="field-error">{{ completionYearError($index) }}</small>
+                                    }
+                                </div>
+                                <div class="form-field form-field-full">
+                                    <label for="university-{{ $index }}">¿En qué universidad estudió o estudia?</label>
+                                    <input pInputText id="university-{{ $index }}" [(ngModel)]="title.university" placeholder="Ingrese el nombre de la universidad" />
+                                    @if (universityError($index)) {
+                                        <small class="field-error">{{ universityError($index) }}</small>
                                     }
                                 </div>
                                 @if (academicTitleError($index)) {
@@ -1274,17 +1315,15 @@
                             <div class="form-field form-field-full" style="margin-top: 1rem; border-top: 1px solid var(--surface-200, #e2e8f0); padding-top: 1rem">
                                 <h3 style="margin: 0; font-size: 1.05rem; font-weight: 700; color: var(--primary-700, #1d4ed8)">Datos académicos adicionales</h3>
                             </div>
-                            <div class="form-field">
-                                <label for="continueStudies">¿Desea continuar sus estudios? *</label>
-                                <p-select id="continueStudies" [options]="continueStudyOptions" optionLabel="label" optionValue="value" placeholder="Seleccione..." [(ngModel)]="person.academicData!.continueStudies" (ngModelChange)="onContinueStudiesChange($event)" appendTo="body" styleClass="w-full"></p-select>
-                            </div>
-                            <div class="form-field">
-                                <label for="studyOptions">Opciones de estudio</label>
-                                <p-select id="studyOptions" [options]="studyOptionList" optionLabel="label" optionValue="value" placeholder="Seleccione..." [(ngModel)]="person.academicData!.studyOptions" [disabled]="person.academicData!.continueStudies !== 'Sí'" appendTo="body" [showClear]="true" styleClass="w-full"></p-select>
-                            </div>
-                            <div class="form-field">
-                                <label for="facilitate">¿Le gustaría participar como facilitador?</label>
-                                <p-select id="facilitate" [options]="yesNoOptions" optionLabel="label" optionValue="value" placeholder="Seleccione..." [(ngModel)]="person.academicData!.wantsToFacilitate" appendTo="body" [showClear]="true" styleClass="w-full"></p-select>
+                            <div class="form-row">
+                                <div class="form-field">
+                                    <label for="continueStudies">¿Desea continuar sus estudios? <span class="required-mark">*</span></label>
+                                    <p-select id="continueStudies" [options]="continueStudyOptions" optionLabel="label" optionValue="value" placeholder="Seleccione..." [(ngModel)]="person.academicData!.continueStudies" (ngModelChange)="onContinueStudiesChange($event)" appendTo="body" styleClass="w-full"></p-select>
+                                </div>
+                                <div class="form-field">
+                                    <label for="facilitate">¿Le gustaría participar como facilitador?</label>
+                                    <p-select id="facilitate" [options]="yesNoOptions" optionLabel="label" optionValue="value" placeholder="Seleccione..." [(ngModel)]="person.academicData!.wantsToFacilitate" appendTo="body" [showClear]="true" styleClass="w-full"></p-select>
+                                </div>
                             </div>
                         </div>
                     </p-tabpanel>

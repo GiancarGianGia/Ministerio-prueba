@@ -397,15 +397,6 @@ describe('Personas Component - Búsqueda de trabajadores', () => {
         expect(member.identitySource).toBe('SAIME');
     });
 
-    it('debe limpiar las opciones de estudio cuando no desea continuar estudios', () => {
-        component.editPerson(personService.persons()[0]);
-        component.person.academicData!.studyOptions = 'Postgrado';
-
-        component.onContinueStudiesChange('No');
-
-        expect(component.person.academicData!.studyOptions).toBe('');
-    });
-
     it('debe usar las listas oficiales de discapacidad, tallas y sangre', () => {
         expect(component.disabilityTypeOptions.map((option) => option.value)).toContain('Músculo esquelética');
         expect(component.disabilityGradeOptions.map((option) => option.value)).toEqual(['Leve', 'Moderado', 'Grave', 'Completo']);
@@ -593,6 +584,20 @@ describe('Personas Component - Búsqueda de trabajadores', () => {
         expect(component.emergencyContactError(2)).toBe('');
     });
 
+    it('debe rechazar nombres con números en los contactos de emergencia y filtrarlos al escribir', () => {
+        component.submitted = true;
+        component.person.medicalData!.emergencyContactName = 'Ana 123';
+        component.person.medicalData!.emergencyContactRelationship = 'Madre';
+        component.emergencyPhoneCode = '0422';
+        component.emergencyPhoneNumber = '1234567';
+
+        expect(component.emergencyContactError(1)).toContain('solo puede contener letras');
+
+        component.onEmergencyContactNameChange(1, 'Ana 123');
+        expect(component.person.medicalData!.emergencyContactName).toBe('Ana ');
+        expect(component.emergencyContactError(1)).toBe('');
+    });
+
     it('debe exportar las patologías crónicas y el parentesco del segundo contacto en CSV', async () => {
         personService.add(
             {
@@ -704,5 +709,46 @@ describe('Personas Component - Búsqueda de trabajadores', () => {
 
         expect(content).toContain('"Títulos académicos"');
         expect(content).toContain('Postgrado (Gerencia) Graduado(a) Universidad Central de Venezuela 2015');
+    });
+
+    it('debe exportar los servicios básicos detallados en CSV', async () => {
+        personService.add(
+            {
+                firstName: 'Cuenta',
+                lastName: 'Servicios',
+                documentType: DOCUMENT_TYPES[0],
+                documentNumber: 'V-55555555',
+                birthDate: '1989-09-09',
+                gender: GENDERS[0],
+                phone: '+58 424 4444444',
+                address: '',
+                city: 'Caracas',
+                department: 'Distrito Capital',
+                type: 'Analista',
+                status: 'Activo',
+                notes: '',
+                housingData: {
+                    hasBasicServices: true,
+                    basicServices: ['Agua', 'Gas']
+                }
+            },
+            'Admin'
+        );
+        component.searchTerm.set('Servicios');
+
+        const createObjectUrl = spyOn(URL, 'createObjectURL').and.returnValue('blob:csv-servicios');
+        spyOn(URL, 'revokeObjectURL');
+        spyOn(HTMLAnchorElement.prototype, 'click');
+
+        component.exportCsv();
+
+        const file = createObjectUrl.calls.mostRecent().args[0];
+        if (!(file instanceof Blob)) {
+            throw new Error('La exportación no generó un archivo CSV.');
+        }
+        const content = await file.text();
+
+        expect(content).toContain('"Servicios básicos disponibles"');
+        expect(content).toContain('"Agua; Gas"');
     });
 });

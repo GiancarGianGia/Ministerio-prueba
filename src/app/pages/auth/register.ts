@@ -9,7 +9,7 @@ import { PasswordModule } from 'primeng/password';
 import { SelectModule } from 'primeng/select';
 import { AuthService } from '@/app/services/auth.service';
 import { SECURITY_QUESTIONS, SecurityQuestion, SelectOption } from '@/app/services/models';
-import { PASSWORD_CONFIRMATION_LABEL, PASSWORD_REQUIREMENTS, composeDocumentNumber, missingPasswordRequirements, validateIdentityDocument, validatePassword, validatePasswordConfirmation, validatePersonName } from '@/app/services/validators';
+import { PASSWORD_CONFIRMATION_LABEL, PASSWORD_REQUIREMENTS, composeDocumentNumber, missingPasswordRequirements, sanitizeAccountFullName, validateAccountFullName, validateIdentityDocument, validatePassword, validatePasswordConfirmation } from '@/app/services/validators';
 import { DocumentPrefixSelect } from '@/app/components/document-prefix-select/document-prefix-select';
 
 @Component({
@@ -47,7 +47,7 @@ import { DocumentPrefixSelect } from '@/app/components/document-prefix-select/do
                         <div class="auth-steps">
                             <div class="auth-step">
                                 <span>1</span>
-                                <div><strong>Completa tus datos</strong><small>Nombre, cédula, contraseña y preguntas de seguridad.</small></div>
+                                <div><strong>Completa tus datos</strong><small>Nombre, documento de identidad, contraseña y preguntas de seguridad.</small></div>
                             </div>
                             <div class="auth-step">
                                 <span>2</span>
@@ -74,13 +74,13 @@ import { DocumentPrefixSelect } from '@/app/components/document-prefix-select/do
                         </div>
 
                         <form class="auth-form" (ngSubmit)="submit()">
-                            <label for="fullName">Nombre completo *</label>
-                            <input pInputText id="fullName" name="fullName" type="text" [(ngModel)]="fullName" placeholder="Nombre y apellidos" autocomplete="name" />
+                            <label for="fullName">Nombre completo <span class="required-mark">*</span></label>
+                            <input pInputText id="fullName" name="fullName" type="text" [ngModel]="fullName" (ngModelChange)="onFullNameChange($event)" placeholder="Nombre y apellidos" autocomplete="name" />
                             @if (submitted && fullNameError()) {
                                 <small class="field-error">{{ fullNameError() }}</small>
                             }
 
-                            <label for="cedula">Nro. de documento *</label>
+                            <label for="cedula">Nro. de documento <span class="required-mark">*</span></label>
                             <div class="doc-input-row">
                                 <app-document-prefix-select name="cedulaPrefix" [(ngModel)]="cedulaPrefix" (ngModelChange)="cedulaTouched = true" />
                                 <input pInputText id="cedula" name="cedula" type="text" [(ngModel)]="cedula" (ngModelChange)="cedulaTouched = true" placeholder="12345678" autocomplete="username" />
@@ -94,7 +94,7 @@ import { DocumentPrefixSelect } from '@/app/components/document-prefix-select/do
 
                             <div class="auth-form-row">
                                 <div>
-                                    <label for="password">Contraseña *</label>
+                                    <label for="password">Contraseña <span class="required-mark">*</span></label>
                                     <div class="password-field" [class.is-invalid]="passwordHasIssues()">
                                         <p-password
                                             inputId="password"
@@ -119,7 +119,7 @@ import { DocumentPrefixSelect } from '@/app/components/document-prefix-select/do
                                     }
                                 </div>
                                 <div>
-                                    <label for="confirmPassword">Confirmar contraseña *</label>
+                                    <label for="confirmPassword">Confirmar contraseña <span class="required-mark">*</span></label>
                                     <p-password
                                         inputId="confirmPassword"
                                         name="confirmPassword"
@@ -142,7 +142,7 @@ import { DocumentPrefixSelect } from '@/app/components/document-prefix-select/do
                                     <div>
                                         <h3 id="registerSecurityTitle" class="security-questions-title">
                                             <i class="pi pi-shield" aria-hidden="true"></i>
-                                            Preguntas de seguridad *
+                                            Preguntas de seguridad <span class="required-mark">*</span>
                                         </h3>
                                         <p class="security-questions-description">
                                             Se usarán para verificar tu identidad si olvidas la contraseña.
@@ -206,7 +206,7 @@ import { DocumentPrefixSelect } from '@/app/components/document-prefix-select/do
                             @for (sq of securityDraft; track $index) {
                                 <div class="security-question-card" [class.is-invalid]="!!securityQuestionError($index)">
                                     <label class="security-question-label" [for]="'securityQuestion' + $index">
-                                        Pregunta {{ $index + 1 }} {{ $index === 0 ? '*' : '(opcional)' }}
+                                        Pregunta {{ $index + 1 }} @if ($index === 0) {<span class="required-mark">*</span>} @else {(opcional)}
                                     </label>
                                     <p-select
                                         [inputId]="'securityQuestion' + $index"
@@ -323,7 +323,14 @@ export class Register {
     }
 
     fullNameError(): string {
-        return this.submitted ? (validatePersonName(this.fullName, 'nombre completo', { allowMultipleWords: true }) ?? '') : '';
+        return this.submitted ? (validateAccountFullName(this.fullName) ?? '') : '';
+    }
+
+    onFullNameChange(value: string): void {
+        const cleaned = sanitizeAccountFullName(value);
+        if (cleaned !== value) {
+            this.fullName = cleaned;
+        }
     }
 
     cedulaError(): string {
